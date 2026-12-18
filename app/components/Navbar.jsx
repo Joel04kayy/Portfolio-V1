@@ -351,7 +351,6 @@ function TabBar({ selectedHref, pathname, onNavigate }) {
   const labels = () => navItems.map((item) => {
     const isActive = !item.external && selectedHref === item.href
     const shared = {
-      key: item.label,
       href: item.href,
       'data-external': item.external ? 'true' : undefined,
       className: `nav-link inline-flex items-center justify-center rounded-full ${linkSizes}`,
@@ -360,6 +359,7 @@ function TabBar({ selectedHref, pathname, onNavigate }) {
     if (item.external) {
       return (
         <a
+          key={item.label}
           {...shared}
           target="_blank"
           rel="noopener noreferrer"
@@ -375,6 +375,7 @@ function TabBar({ selectedHref, pathname, onNavigate }) {
 
     return (
       <Link
+        key={item.label}
         {...shared}
         draggable={false}
         data-active={isActive}

@@ -3,7 +3,6 @@ import "./globals.css";
 import GradientBackground from './components/GradientBackground';
 import FloatingSocials from './components/FloatingSocials';
 import LiquidGlassRuntime from './components/LiquidGlassRuntime';
-import MusicIsland from './components/MusicIsland';
 
 // Apple devices use SF Pro through the system font stack in globals.css.
 // Inter is the closest match everywhere else.
@@ -71,7 +70,6 @@ export default function RootLayout({ children }) {
         <LiquidGlassRuntime />
         {children}
         <FloatingSocials />
-        <MusicIsland />
       </body>
     </html>
   );
