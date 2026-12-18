@@ -1,14 +1,14 @@
+// Soft colour blobs behind the glass, like an iOS wallpaper. Each one
+// drifts, slowly circles an off-centre point and breathes in and out, all
+// on different timings so the pattern never visibly repeats. Everything is
+// CSS transforms, so it runs on the GPU and costs almost nothing.
 export default function GradientBackground() {
   return (
-    <div className="fixed inset-0 overflow-hidden">
-      <div
-        className="gradient absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-        style={{
-          '--size': '575px',
-          '--speed': '50s',
-          '--easing': 'cubic-bezier(0.8, 0.2, 0.2, 0.8)',
-        }}
-      />
+    <div className="wallpaper" aria-hidden="true">
+      <div className="blob blob-1" />
+      <div className="blob blob-2" />
+      <div className="blob blob-3" />
+      <div className="blob blob-4" />
     </div>
   );
-} 
+}

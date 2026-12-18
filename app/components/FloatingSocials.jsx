@@ -12,36 +12,56 @@ export default function FloatingSocials() {
 
   useEffect(() => {
     setIsVisible(isHome)
-
     if (isHome) return
 
-    const handlePointerMove = (event) => {
-      const nearBottom = event.clientY > window.innerHeight - 120
-      setIsVisible(nearBottom)
+    // Mouse: reveal the dock when the pointer nears the bottom edge (like macOS).
+    // Touch: reveal it when scrolling up or reaching the end of the page (like Safari's toolbar).
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+
+    if (finePointer) {
+      const handlePointerMove = (event) => {
+        setIsVisible(event.clientY > window.innerHeight - 120)
+      }
+      const handlePointerLeave = () => setIsVisible(false)
+
+      window.addEventListener('mousemove', handlePointerMove, { passive: true })
+      document.documentElement.addEventListener('mouseleave', handlePointerLeave)
+
+      return () => {
+        window.removeEventListener('mousemove', handlePointerMove)
+        document.documentElement.removeEventListener('mouseleave', handlePointerLeave)
+      }
     }
 
-    const handlePointerLeave = () => {
-      setIsVisible(false)
+    let lastY = window.scrollY
+    let frame = null
+
+    const handleScroll = () => {
+      if (frame) return
+      frame = requestAnimationFrame(() => {
+        frame = null
+        const y = window.scrollY
+        const atBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 80
+        if (atBottom || y < lastY - 4) setIsVisible(true)
+        else if (y > lastY + 4) setIsVisible(false)
+        lastY = y
+      })
     }
 
-    window.addEventListener('mousemove', handlePointerMove)
-    window.addEventListener('mouseleave', handlePointerLeave)
-
+    window.addEventListener('scroll', handleScroll, { passive: true })
     return () => {
-      window.removeEventListener('mousemove', handlePointerMove)
-      window.removeEventListener('mouseleave', handlePointerLeave)
+      window.removeEventListener('scroll', handleScroll)
+      if (frame) cancelAnimationFrame(frame)
     }
   }, [isHome])
 
   return (
-    <div
-      className={`floating-socials ${isHome ? 'floating-socials-home' : ''} ${isVisible ? 'floating-socials-visible' : ''}`}
-    >
-      <div className="social-buttons pointer-events-auto">
-        <a href="https://github.com/Joel04kayy" target="_blank" rel="noopener noreferrer" className="social-button github">
+    <div className={`floating-socials ${isVisible ? 'floating-socials-visible' : ''}`}>
+      <div className="dock social-buttons glass" data-glass="dock">
+        <a href="https://github.com/Joel04kayy" target="_blank" rel="noopener noreferrer" className="social-button lg-press github" aria-label="GitHub">
           <svg className="cf-icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="-2.5 0 19 19"><path d="M9.464 17.178a4.506 4.506 0 0 1-2.013.317 4.29 4.29 0 0 1-2.007-.317.746.746 0 0 1-.277-.587c0-.22-.008-.798-.012-1.567-2.564.557-3.105-1.236-3.105-1.236a2.44 2.44 0 0 0-1.024-1.348c-.836-.572.063-.56.063-.56a1.937 1.937 0 0 1 1.412.95 1.962 1.962 0 0 0 2.682.765 1.971 1.971 0 0 1 .586-1.233c-2.046-.232-4.198-1.023-4.198-4.554a3.566 3.566 0 0 1 .948-2.474 3.313 3.313 0 0 1 .091-2.438s.773-.248 2.534.945a8.727 8.727 0 0 1 4.615 0c1.76-1.193 2.532-.945 2.532-.945a3.31 3.31 0 0 1 .092 2.438 3.562 3.562 0 0 1 .947 2.474c0 3.54-2.155 4.32-4.208 4.548a2.195 2.195 0 0 1 .625 1.706c0 1.232-.011 2.227-.011 2.529a.694.694 0 0 1-.272.587z"></path></svg>
         </a>
-        <a href="https://linkedin.com/in/joel-kayyalakam" target="_blank" rel="noopener noreferrer" className="social-button linkedin">
+        <a href="https://linkedin.com/in/joel-kayyalakam" target="_blank" rel="noopener noreferrer" className="social-button lg-press linkedin" aria-label="LinkedIn">
           <svg viewBox="0 -2 44 44" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlnsXlink="http://www.w3.org/1999/xlink">
             <g id="Icons" stroke="none" strokeWidth="1">
               <g transform="translate(-702.000000, -265.000000)">
@@ -50,20 +70,21 @@ export default function FloatingSocials() {
             </g>
           </svg>
         </a>
-        <a href="mailto:joel04kayy@gmail.com" className="social-button email">
+        <a href="mailto:joel04kayy@gmail.com" className="social-button lg-press email" aria-label="Email">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24">
             <path d="M22 8.62V18a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.62l9.55 4.77a1 1 0 0 0 .9 0L22 8.62zM12 11.38l-10-5V6c0-1.1.9-2 2-2h16a2 2 0 0 1 2 2v.38l-10 5z"/>
           </svg>
         </a>
-        <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className="social-button resume">
+        <a href="/resume.pdf" target="_blank" rel="noopener noreferrer" className="social-button lg-press resume" aria-label="Resume">
           <Image
             src="/resumeIcon.png"
-            alt="Resume"
+            alt=""
             width={24}
             height={24}
             className="h-6 w-6"
           />
         </a>
+        <span className="dock-divider" aria-hidden="true" />
         <ThemeToggle />
       </div>
     </div>

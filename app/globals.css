@@ -1,381 +1,1374 @@
 @import "tailwindcss";
 
-:root {
-  --background: #edf5ff;
-  --foreground: #102033;
-  --surface: rgba(10, 27, 45, 0.72);
-  --surface-strong: rgba(15, 30, 48, 0.9);
-  --hover-color: #7dc8ff;
-  --blue-soft: #a7d9ff;
-  --blue-strong: #5aa9ff;
+/* ------------------------------------------------------------------
+   Design tokens
+   Dark is the default theme, light overrides below.
+   Two materials, the way Apple splits them in iOS 26:
+     - Liquid glass ([data-glass]) for the floating controls layer:
+       nav bar, tab lens, buttons, dock, menus. Clear, refractive, lit.
+     - Frosted platters (.glass without data-glass) for content cards,
+       which need more blur to keep long text readable.
+------------------------------------------------------------------- */
+
+/* The light angle is animatable so every rim highlight turns together */
+@property --light-angle {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: -45deg;
 }
 
-:root[data-theme='dark'] {
-  --background: #071a2a;
-  --foreground: #edf5ff;
+@property --progress {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --lift {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+:root {
+  color-scheme: dark;
+
+  --bg: #050b18;
+  --label: rgba(255, 255, 255, 0.96);
+  --label-2: rgba(226, 236, 255, 0.74);
+  --label-3: rgba(226, 236, 255, 0.52);
+  --tint: #5ab0ff;
+  --tint-strong: #0a84ff;
+  --separator: rgba(255, 255, 255, 0.1);
+
+  /* Frosted platter (content cards) */
+  --glass-blur: 28px;
+  --glass-sat: 180%;
+  --glass-fill: linear-gradient(160deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04) 60%, rgba(255, 255, 255, 0.06));
+  --glass-fill-hover: linear-gradient(160deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.06) 60%, rgba(255, 255, 255, 0.09));
+  --glass-fill-thin: rgba(255, 255, 255, 0.07);
+  --glass-tint: linear-gradient(rgba(70, 120, 255, 0.05), rgba(70, 120, 255, 0.05));
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    0 18px 50px -14px rgba(0, 0, 0, 0.55);
+  --glass-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 2px 4px rgba(0, 0, 0, 0.2),
+    0 26px 60px -16px rgba(0, 0, 0, 0.6);
+  --glass-sheen: rgba(255, 255, 255, 0.12);
+  --field-fill: rgba(255, 255, 255, 0.06);
+
+  /* Specular rim. Two bright arcs on opposite sides facing the light,
+     like a real glass edge catching it. */
+  --rim-bright: rgba(255, 255, 255, 0.85);
+  --rim-mid: rgba(255, 255, 255, 0.22);
+  --rim-dim: rgba(255, 255, 255, 0.05);
+  --rim: conic-gradient(from var(--light-angle),
+      var(--rim-bright) 0deg,
+      var(--rim-mid) 40deg,
+      var(--rim-dim) 90deg,
+      var(--rim-mid) 140deg,
+      color-mix(in srgb, var(--rim-bright) 70%, transparent) 180deg,
+      var(--rim-mid) 220deg,
+      var(--rim-dim) 270deg,
+      var(--rim-mid) 320deg,
+      var(--rim-bright) 360deg);
+
+  /* Liquid glass (controls) */
+  --liquid-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03));
+  --liquid-fill-fallback: linear-gradient(180deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
+  --liquid-blur-fallback: 8px;
+  --liquid-shadow:
+    inset 0 1px 1px -0.5px rgba(255, 255, 255, 0.7),
+    inset 0 -1px 1px -0.5px rgba(255, 255, 255, 0.28),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.12),
+    inset 0 0 22px -6px rgba(255, 255, 255, 0.16),
+    0 2px 6px rgba(0, 0, 0, 0.18),
+    0 14px 40px -10px rgba(0, 0, 0, 0.5);
+
+  /* Wallpaper blobs */
+  --blob-1: rgba(37, 99, 235, 0.7);
+  --blob-2: rgba(6, 182, 212, 0.5);
+  --blob-3: rgba(124, 58, 237, 0.45);
+  --blob-4: rgba(14, 165, 233, 0.45);
+
+  --font-system: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-inter, "Inter"), "Segoe UI", system-ui, sans-serif;
+
+  /* Shape */
+  --radius-card: 28px;
+  --radius-control: 999px;
+
+  /* Motion. Springs are generated from SwiftUI-style (response, damping)
+     pairs so they move like the system ones:
+       smooth  .50 / 1.00   navigation push, no overshoot
+       snappy  .30 / .72    press feedback
+       bouncy  .45 / .62    morphs and releases, visible wobble
+       soft    .55 / .82    hover and small state changes */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring-smooth: cubic-bezier(0.25, 1, 0.5, 1);
+  --spring-snappy: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --spring-bouncy: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --spring-soft: cubic-bezier(0.32, 1.14, 0.6, 1);
+  --dur-smooth: 750ms;
+  --dur-snappy: 550ms;
+  --dur-bouncy: 900ms;
+  --dur-soft: 850ms;
+
+  /* Kept for components that still reference the old names */
+  --ease-spring: var(--spring-bouncy);
+  --ease-spring-soft: var(--spring-soft);
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    --spring-smooth: linear(0, 0.036 3.1%, 0.118 6.2%, 0.222 9.4%, 0.329 12.5%, 0.433 15.6%, 0.527 18.8%, 0.61 21.9%, 0.682 25%, 0.742 28.1%, 0.793 31.2%, 0.834 34.4%, 0.868 37.5%, 0.895 40.6%, 0.917 43.8%, 0.935 46.9%, 0.949 50%, 0.96 53.1%, 0.969 56.2%, 0.976 59.4%, 0.981 62.5%, 0.985 65.6%, 0.989 68.8%, 0.993 75%, 0.996 81.2%, 0.998 87.5%, 0.999 93.8%, 1);
+    --spring-snappy: linear(0, 0.054 3.1%, 0.181 6.2%, 0.339 9.4%, 0.499 12.5%, 0.644 15.6%, 0.766 18.8%, 0.862 21.9%, 0.933 25%, 0.982 28.1%, 1.013 31.2%, 1.03 34.4%, 1.038 37.5%, 1.038 40.6%, 1.034 43.8%, 1.029 46.9%, 1.023 50%, 1.017 53.1%, 1.012 56.2%, 1.007 59.4%, 1.004 62.5%, 1.002 65.6%, 1 68.8%, 0.999 75%, 1);
+    --spring-bouncy: linear(0, 0.065 3.1%, 0.218 6.2%, 0.406 9.4%, 0.593 12.5%, 0.757 15.6%, 0.887 18.8%, 0.981 21.9%, 1.041 25%, 1.072 28.1%, 1.083 31.2%, 1.08 34.4%, 1.068 37.5%, 1.053 40.6%, 1.037 43.8%, 1.023 46.9%, 1.011 50%, 1.003 53.1%, 0.997 56.2%, 0.994 59.4%, 0.993 62.5%, 0.993 65.6%, 0.994 68.8%, 0.995 71.9%, 0.997 75%, 0.999 81.2%, 1);
+    --spring-soft: linear(0, 0.039 3.1%, 0.132 6.2%, 0.251 9.4%, 0.377 12.5%, 0.499 15.6%, 0.609 18.8%, 0.704 21.9%, 0.783 25%, 0.847 28.1%, 0.896 31.2%, 0.934 34.4%, 0.962 37.5%, 0.981 40.6%, 0.995 43.8%, 1.003 46.9%, 1.008 50%, 1.011 56.2%, 1.01 62.5%, 1.007 68.8%, 1.004 75%, 1.002 81.2%, 1.001 87.5%, 1);
+  }
 }
 
 :root[data-theme='light'] {
-  --background: #eef6ff;
-  --foreground: #102033;
-  --surface: rgba(255, 255, 255, 0.74);
-  --surface-strong: rgba(255, 255, 255, 0.92);
-  --hover-color: #1976d2;
-  --blue-soft: #1769aa;
-  --blue-strong: #1264a3;
+  color-scheme: light;
+
+  --bg: #e6eefc;
+  --label: #0a1730;
+  --label-2: rgba(16, 32, 52, 0.72);
+  --label-3: rgba(16, 32, 52, 0.5);
+  --tint: #1d5fe0;
+  --tint-strong: #2563eb;
+  --separator: rgba(16, 32, 52, 0.1);
+
+  --glass-fill: linear-gradient(160deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0.28));
+  --glass-fill-hover: linear-gradient(160deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.48) 60%, rgba(255, 255, 255, 0.6));
+  --glass-fill-thin: rgba(255, 255, 255, 0.42);
+  --glass-tint: linear-gradient(rgba(120, 160, 255, 0.06), rgba(120, 160, 255, 0.06));
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(20, 50, 120, 0.08),
+    0 18px 46px -16px rgba(20, 50, 120, 0.3);
+  --glass-shadow-hover:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.4),
+    0 2px 4px rgba(24, 52, 90, 0.08),
+    0 26px 56px -18px rgba(24, 52, 90, 0.34);
+  --glass-sheen: rgba(255, 255, 255, 0.6);
+  --field-fill: rgba(255, 255, 255, 0.5);
+
+  --rim-bright: rgba(255, 255, 255, 1);
+  --rim-mid: rgba(255, 255, 255, 0.55);
+  --rim-dim: rgba(255, 255, 255, 0.25);
+
+  --liquid-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.14));
+  --liquid-fill-fallback: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.32));
+  --liquid-shadow:
+    inset 0 1px 1px -0.5px rgba(255, 255, 255, 1),
+    inset 0 -1px 1px -0.5px rgba(255, 255, 255, 0.6),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.5),
+    inset 0 0 20px -6px rgba(255, 255, 255, 0.7),
+    0 2px 6px rgba(24, 52, 90, 0.08),
+    0 14px 36px -12px rgba(24, 52, 90, 0.3);
+
+  /* "Sky glass": a pale blue base with vivid blobs, since pale pastels vanish on white */
+  --blob-1: rgba(37, 99, 235, 0.62);
+  --blob-2: rgba(14, 165, 233, 0.55);
+  --blob-3: rgba(124, 58, 237, 0.45);
+  --blob-4: rgba(56, 189, 248, 0.45);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-comfortaa);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg);
+  --color-foreground: var(--label);
+  --color-label: var(--label);
+  --color-label-2: var(--label-2);
+  --color-label-3: var(--label-3);
+  --color-tint: var(--tint);
+  --font-sans: var(--font-system);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #071a2a;
-    --foreground: #edf5ff;
-  }
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  background:
-    radial-gradient(circle at top, rgba(140, 206, 255, 0.42), transparent 35%),
-    linear-gradient(180deg, #0a1f31 0%, #05263f 30%, #0d3355 100%);
-  color: var(--foreground);
-  font-family: var(--font-comfortaa), Arial, Helvetica, sans-serif;
-  transition: background 300ms ease, color 300ms ease;
-}
-
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-@keyframes rotate {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
-}
-
-@keyframes pageSwipeInFromLeft {
-  from {
-    transform: translate3d(-100%, 0, 0);
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes pageSwipeInFromRight {
-  from {
-    transform: translate3d(100%, 0, 0);
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes pageSwipeOutToLeft {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-100%, 0, 0);
-  }
-}
-
-@keyframes pageSwipeOutToRight {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(100%, 0, 0);
-  }
-}
-
-.page-transition-left {
-  animation: pageSwipeInFromLeft 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  backface-visibility: hidden;
-  will-change: transform;
-}
-
-.page-transition-right {
-  animation: pageSwipeInFromRight 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  backface-visibility: hidden;
-  will-change: transform;
-}
-
-html[data-view-transition='true'] .page-transition-left,
-html[data-view-transition='true'] .page-transition-right {
-  animation: none;
-}
-
-html[data-page-transition-direction='left']::view-transition-old(root) {
-  animation: pageSwipeOutToRight 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-html[data-page-transition-direction='left']::view-transition-new(root) {
-  animation: pageSwipeInFromLeft 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-html[data-page-transition-direction='right']::view-transition-old(root) {
-  animation: pageSwipeOutToLeft 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-html[data-page-transition-direction='right']::view-transition-new(root) {
-  animation: pageSwipeInFromRight 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-::view-transition-group(root) {
-  animation-duration: 300ms;
-}
-
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.nav-shell {
-  view-transition-name: nav;
-}
-
-::view-transition-old(nav),
-::view-transition-new(nav) {
-  animation: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .page-transition-left,
-  .page-transition-right {
-    animation: none;
-  }
-}
-
-.nav-link {
-  position: relative;
-  text-decoration: none;
-  color: rgba(235, 246, 255, 0.9);
-  font-weight: 700;
-  cursor: pointer;
-  background: none;
-  letter-spacing: -0.02em;
-  transition-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1);
-  transition-duration: 300ms;
-  transition-property: color, opacity, transform;
-}
-
-.nav-home {
-  position: relative;
-  text-decoration: none;
-  cursor: pointer;
-  background: none;
-  transition-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1);
-  transition-duration: 400ms;
-  transition-property: opacity, transform;
-}
-
-.nav-home img {
-  filter: none;
-  transition: filter 300ms cubic-bezier(0.25, 0.8, 0.25, 1);
-}
-
-.nav-home:hover {
-  opacity: 1;
-  transform: scale(1.02);
-}
-
-.nav-home:hover img {
-  filter: grayscale(1) brightness(0) invert(1);
-}
-
-.nav-link:hover {
-  color: #ffffff;
-  transform: translateY(-1px);
-}
-
-.nav-link:after {
-  content: none;
-}
-
-.nav-link:hover:after {
-  content: none;
-}
-
-.nav-bubble {
-  border: 1px solid rgba(142, 215, 255, 0.28);
-  background: linear-gradient(135deg, rgba(125, 200, 255, 0.38), rgba(56, 126, 188, 0.28), rgba(99, 174, 226, 0.26));
-  box-shadow: inset 0 1px 1px rgba(220, 243, 255, 0.58), 0 0 20px rgba(91, 184, 255, 0.3);
-}
-
-[data-theme='light'] body {
-  background:
-    radial-gradient(circle at top, rgba(125, 200, 255, 0.4), transparent 35%),
-    linear-gradient(180deg, #f7fbff 0%, #eaf5ff 48%, #d8ecff 100%);
-}
-
-[data-theme='light'] .nav-shell {
-  border-color: rgba(16, 32, 51, 0.14);
-  background: rgba(255, 255, 255, 0.58);
-  box-shadow: 0 8px 25px rgba(61, 103, 137, 0.16);
-}
-
-[data-theme='light'] .nav-menu {
-  border-color: rgba(16, 32, 51, 0.12);
-  background: rgba(255, 255, 255, 0.46);
-}
-
-[data-theme='light'] .nav-bubble {
-  border-color: rgba(126, 190, 239, 0.42);
-  background: linear-gradient(135deg, rgba(216, 236, 255, 0.72), rgba(174, 217, 247, 0.52), rgba(238, 247, 255, 0.76));
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.9), 0 0 20px rgba(126, 190, 239, 0.28);
-}
-
-[data-theme='light'] .nav-link,
-[data-theme='light'] .nav-home {
-  color: #16324d;
-}
-
-[data-theme='light'] .theme-toggle {
-  color: #edf7ff;
-}
-
-[data-theme='light'] .nav-link:hover,
-[data-theme='light'] .nav-home:hover {
-  color: #071a2a;
-}
-
-[data-theme='light'] .text-white,
-[data-theme='light'] .text-white\/95,
-[data-theme='light'] .text-white\/80 {
-  color: #16324d !important;
-}
-
-[data-theme='light'] .text-gray-300,
-[data-theme='light'] .text-gray-400 {
-  color: #40566c !important;
-}
-
-[data-theme='light'] .text-blue-400 {
-  color: #1264a3 !important;
-}
-
-[data-theme='light'] .bg-gray-800\/80 {
-  background: rgba(255, 255, 255, 0.72) !important;
-  border: 1px solid rgba(16, 32, 51, 0.1);
-}
-
-[data-theme='light'] .bg-gray-700\/50 {
-  background: rgba(255, 255, 255, 0.78) !important;
-  border-color: rgba(16, 32, 51, 0.18) !important;
-  color: #16324d !important;
-}
-
-[data-theme='light'] .bg-blue-900\/50 {
-  background: rgba(126, 190, 239, 0.34) !important;
-  color: #16324d !important;
-}
-
-.gradient {
-  --size: 250px;
-  --speed: 30s;
-  --easing: cubic-bezier(0.8, 0.2, 0.2, 0.8);
-  width: var(--size);
-  height: var(--size);
-  filter: blur(calc(var(--size) / 5));
-  background-image: linear-gradient(rgba(17, 254, 255), #2d49ff);
-  animation: rotate var(--speed) var(--easing) alternate infinite;
-  border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
-}
-
-@media (min-width: 720px) {
-  .gradient {
-    --size: 500px;
-  }
-}
-
-body {
-  background-color: var(--background);
-  position: relative;
-  min-height: 100vh;
-  overflow-x: hidden;
-}
+/* Everything below lives in the components layer so Tailwind utilities
+   (sm:hidden, bg-*, p-*) can still override it from the markup. */
+@layer components {
+/* ------------------------------------------------------------------
+   Base
+------------------------------------------------------------------- */
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  background-color: var(--bg);
+  color: var(--label);
+  font-family: var(--font-system);
+  letter-spacing: -0.011em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  transition: background-color 400ms var(--ease-out), color 400ms var(--ease-out);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--tint) 35%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--tint);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+
+.large-title {
+  font-size: clamp(2.1rem, 1.4rem + 2.6vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: var(--label);
+}
+
+.section-title {
+  font-size: clamp(1.35rem, 1.1rem + 0.9vw, 1.75rem);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  color: var(--tint);
+}
+
+/* ------------------------------------------------------------------
+   Wallpaper (replaces the single blurred blob)
+   Soft radial gradients only move with transform, so the GPU does the
+   work and nothing gets re-blurred every frame.
+------------------------------------------------------------------- */
+.wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.wallpaper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 80% at 50% -10%, transparent 40%, color-mix(in srgb, var(--bg) 70%, transparent) 100%);
+}
+
+.blob {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  will-change: transform, rotate, scale;
+  backface-visibility: hidden;
+}
+
+/* Three motions stack on each blob, using separate properties so they
+   combine instead of overriding each other:
+     transform  drift   wanders across the screen (14 to 18s)
+     rotate     spin    circles around its off-centre transform-origin
+     scale      breathe grows and shrinks (5 to 7.5s)
+   Negative delays start each one mid-cycle so they're out of step. */
+.blob-1 {
+  top: -30vmax;
+  left: -20vmax;
+  transform-origin: 62% 38%;
+  background: radial-gradient(circle at center, var(--blob-1) 0%, transparent 62%);
+  animation:
+    drift-1 14s ease-in-out infinite alternate,
+    spin 32s linear infinite,
+    breathe 6s ease-in-out -2s infinite alternate;
+}
+
+.blob-2 {
+  top: 10vmax;
+  right: -30vmax;
+  transform-origin: 40% 64%;
+  background: radial-gradient(circle at center, var(--blob-2) 0%, transparent 62%);
+  animation:
+    drift-2 16s ease-in-out infinite alternate,
+    spin-reverse 38s linear -8s infinite,
+    breathe 7s ease-in-out -4s infinite alternate;
+}
+
+.blob-3 {
+  bottom: -40vmax;
+  left: 5vmax;
+  transform-origin: 58% 60%;
+  background: radial-gradient(circle at center, var(--blob-3) 0%, transparent 62%);
+  animation:
+    drift-3 18s ease-in-out infinite alternate,
+    spin 44s linear -18s infinite,
+    breathe 7.5s ease-in-out -1s infinite alternate;
+}
+
+.blob-4 {
+  top: 25vmax;
+  left: 20vmax;
+  width: 45vmax;
+  height: 45vmax;
+  transform-origin: 35% 45%;
+  background: radial-gradient(circle at center, var(--blob-4) 0%, transparent 62%);
+  animation:
+    drift-4 15s ease-in-out infinite alternate,
+    spin-reverse 28s linear -4s infinite,
+    breathe 5s ease-in-out -3s infinite alternate;
+}
+
+@keyframes drift-1 {
+  to { transform: translate3d(18vmax, 12vmax, 0) scale(1.12); }
+}
+
+@keyframes drift-2 {
+  to { transform: translate3d(-20vmax, 10vmax, 0) scale(0.9); }
+}
+
+@keyframes drift-3 {
+  to { transform: translate3d(14vmax, -16vmax, 0) scale(1.08); }
+}
+
+@keyframes drift-4 {
+  to { transform: translate3d(-12vmax, -10vmax, 0) scale(1.18); }
+}
+
+@keyframes spin {
+  to { rotate: 360deg; }
+}
+
+@keyframes spin-reverse {
+  to { rotate: -360deg; }
+}
+
+@keyframes breathe {
+  from { scale: 0.82; }
+  to { scale: 1.18; }
+}
+
+/* ------------------------------------------------------------------
+   Frosted platter (content cards)
+------------------------------------------------------------------- */
+/* Content cards only ever sit over the soft wallpaper, which is already a
+   blur, so a live backdrop blur here looked the same but had to be redone
+   on every frame the blobs moved. A tinted fill gives the same look for
+   free. Floating controls ([data-glass]) still blur, since content
+   scrolls under them. */
+.glass {
+  position: relative;
+  isolation: isolate;
+  background: var(--glass-tint), var(--glass-fill);
+  box-shadow: var(--glass-shadow);
+}
+
+/* Specular rim: a 1px conic gradient border whose bright arcs face the
+   light. --light-angle is driven by LiquidGlassRuntime. */
+.glass::before,
+[data-glass]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.glass::before {
+  opacity: 0.6;
+}
+
+.glass-card {
+  border-radius: var(--radius-card);
+}
+
+.glass-pill {
+  border-radius: var(--radius-control);
+}
+
+/* Same look without the live blur, for many small moving items */
+.glass-lite {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.marquee {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+
+.glass-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), var(--glass-sheen), transparent 45%);
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .glass-sheen:hover::after {
+    opacity: 1;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Liquid glass (controls layer)
+   Clear and bright. In Chromium the runtime adds a per-element SVG
+   filter (--lg-filter) that bends the background at the rim; elsewhere
+   a stronger blur stands in for it.
+------------------------------------------------------------------- */
+[data-glass] {
+  position: relative;
+  isolation: isolate;
+  background: var(--liquid-fill-fallback);
+  -webkit-backdrop-filter: blur(var(--liquid-blur-fallback)) saturate(190%) brightness(1.04);
+  backdrop-filter: blur(var(--liquid-blur-fallback)) saturate(190%) brightness(1.04);
+  box-shadow: var(--liquid-shadow);
+}
+
+html[data-liquid='refract'] [data-glass] {
+  background: var(--liquid-fill);
+  backdrop-filter: var(--lg-filter, blur(0px)) blur(var(--lg-blur, 0.5px)) saturate(170%) brightness(1.06);
+}
+
+/* Chrome doesn't clip SVG backdrop filters to the rounded shape inside a
+   view transition snapshot, so plain blur stands in while one runs. */
+html[data-liquid='refract'][data-view-transition] [data-glass] {
+  backdrop-filter: blur(var(--liquid-blur-fallback)) saturate(190%) brightness(1.04);
+}
+
+/* ------------------------------------------------------------------
+   Press interaction (.lg-press)
+   iOS 26 glass grows when touched instead of sinking, lights up from
+   the finger, stretches toward a drag, then wobbles back into shape.
+   Uses the individual scale/translate properties so it stacks with any
+   transform an element already has (hover lifts, dock magnification).
+------------------------------------------------------------------- */
+.lg-press {
+  isolation: isolate;
+  translate: var(--tx, 0px) var(--ty, 0px);
+  scale: var(--sx, 1) var(--sy, 1);
+  transition:
+    translate var(--dur-bouncy) var(--spring-bouncy),
+    scale var(--dur-bouncy) var(--spring-bouncy),
+    transform var(--dur-soft) var(--spring-soft),
+    background 300ms var(--ease-out),
+    box-shadow 300ms var(--ease-out),
+    color 300ms var(--ease-out);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
+}
+
+.lg-press[data-pressed] {
+  transition:
+    translate 140ms var(--ease-out),
+    scale var(--dur-snappy) var(--spring-snappy),
+    transform var(--dur-soft) var(--spring-soft),
+    background 300ms var(--ease-out),
+    box-shadow 300ms var(--ease-out),
+    color 300ms var(--ease-out);
+}
+
+/* The glow that blooms from the touch point */
+.lg-press::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(circle at var(--px, 50%) var(--py, 50%),
+      rgba(255, 255, 255, 0.42),
+      rgba(255, 255, 255, 0.14) 38%,
+      transparent 72%);
+  opacity: 0;
+  transition: opacity 600ms var(--ease-out);
+  pointer-events: none;
+}
+
+.lg-press[data-pressed]::after {
+  opacity: 1;
+  transition-duration: 120ms;
+}
+
+/* ------------------------------------------------------------------
+   Cards, chips and small pieces
+------------------------------------------------------------------- */
+.lift {
+  transition:
+    transform var(--dur-soft) var(--spring-soft),
+    box-shadow 400ms var(--ease-out),
+    background 400ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .lift:hover {
+    transform: translate3d(0, -4px, 0);
+    background: var(--glass-fill-hover);
+    box-shadow: var(--glass-shadow-hover);
+  }
+}
+
+/* Project tiles tilt toward the cursor */
+.project-tile {
+  transform: perspective(900px) rotateX(var(--rotate-x, 0deg)) rotateY(var(--rotate-y, 0deg));
+  transition:
+    transform var(--dur-soft) var(--spring-soft),
+    box-shadow 400ms var(--ease-out),
+    background 400ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-tile:hover {
+    background: var(--glass-fill-hover);
+    box-shadow: var(--glass-shadow-hover);
+    transition-duration: 180ms, 400ms, 400ms;
+  }
+}
+
+/* Loading placeholder */
+.skeleton {
+  overflow: hidden;
+}
+
+.skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, var(--glass-sheen) 50%, transparent 70%);
+  transform: translate3d(-100%, 0, 0);
+  animation: shimmer 1.6s var(--ease-out) infinite;
+}
+
+@keyframes shimmer {
+  to { transform: translate3d(100%, 0, 0); }
+}
+
+/* Round glass icon buttons and iOS settings-style icon tiles */
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--label);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .icon-button:hover {
+    color: var(--tint);
+    background: var(--glass-fill-hover);
+  }
+}
+
+.card-icon {
+  box-sizing: content-box;
+  flex-shrink: 0;
+  padding: 8px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tint) 16%, transparent);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--tint) 30%, transparent);
+}
+
+.avatar {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--label) 10%, transparent),
+    0 0 0 5px color-mix(in srgb, var(--label) 22%, transparent),
+    0 18px 40px -12px rgba(0, 0, 0, 0.5);
+  transition: transform var(--dur-bouncy) var(--spring-bouncy);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .avatar:hover {
+    transform: scale(1.04);
+  }
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--tint) 14%, transparent);
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--tint) 35%, transparent);
+  color: var(--tint);
+  font-size: 0.78rem;
+  font-weight: 550;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+}
+
+/* ------------------------------------------------------------------
+   Buttons
+------------------------------------------------------------------- */
+/* iOS back button: chevron plus the name of the screen you came from */
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 40px;
+  margin-bottom: 1.25rem;
+  padding: 0 1rem 0 0.7rem;
+  color: var(--tint);
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 1.6rem;
+  border: 0;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Filled, tinted glass (primary) */
+.btn-tint {
+  color: #fff;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, color-mix(in srgb, var(--tint-strong) 92%, #fff), var(--tint-strong));
+  box-shadow:
+    inset 0 1px 1px -0.5px rgba(255, 255, 255, 0.8),
+    inset 0 -1px 1px -0.5px rgba(255, 255, 255, 0.35),
+    inset 0 0 18px -6px rgba(255, 255, 255, 0.45),
+    0 8px 24px -8px color-mix(in srgb, var(--tint-strong) 70%, transparent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-tint:hover {
+    box-shadow:
+      inset 0 1px 1px -0.5px rgba(255, 255, 255, 0.9),
+      inset 0 -1px 1px -0.5px rgba(255, 255, 255, 0.4),
+      inset 0 0 22px -6px rgba(255, 255, 255, 0.55),
+      0 12px 32px -8px color-mix(in srgb, var(--tint-strong) 80%, transparent);
+  }
+}
+
+/* Clear glass (secondary) */
+.btn-glass {
+  color: var(--label);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-glass:hover {
+    background: var(--glass-fill-hover);
+    box-shadow: var(--glass-shadow-hover);
+  }
+}
+/* ------------------------------------------------------------------
+   Form fields (iOS inset style)
+------------------------------------------------------------------- */
+.field {
+  display: block;
+  width: 100%;
+  margin-top: 0.4rem;
+  padding: 0.8rem 1rem;
+  border: 0;
+  border-radius: 14px;
+  background: var(--field-fill);
+  box-shadow: inset 0 0 0 1px var(--separator);
+  color: var(--label);
+  /* 16px stops iOS Safari from zooming in when a field is focused */
+  font-size: 16px;
+  line-height: 1.4;
+  transition: box-shadow 250ms var(--ease-out), background 250ms var(--ease-out);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.field::placeholder {
+  color: var(--label-3);
+}
+
+.field:focus {
+  outline: none;
+  background: color-mix(in srgb, var(--field-fill) 60%, rgba(255, 255, 255, 0.08));
+  box-shadow:
+    inset 0 0 0 1.5px var(--tint),
+    0 0 0 4px color-mix(in srgb, var(--tint) 22%, transparent);
+}
+
+textarea.field {
+  resize: vertical;
+  min-height: 7.5rem;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--label-2);
+  padding-left: 0.25rem;
+}
+
+
+/* ------------------------------------------------------------------
+   Page transitions: the iOS navigation stack
+   Push: the new page slides in from the right while the old one drifts
+   left at a fraction of the speed and fades back. Back reverses it.
+   iOS pages are opaque, ours are see-through glass over the wallpaper,
+   so the leaving page fades early instead of being covered.
+   Only page content moves; the wallpaper, nav and dock stay put.
+------------------------------------------------------------------- */
+html[data-vt-phase='out'] .page-root {
+  view-transition-name: page-out;
+}
+
+html[data-vt-phase='in'] .page-root {
+  view-transition-name: page-in;
+}
+
+html[data-page-transition-direction]::view-transition-old(root) {
+  animation: none;
+  opacity: 0;
+}
+
+html[data-page-transition-direction]::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-group(page-out),
+::view-transition-group(page-in) {
+  animation: none;
+}
+
+@keyframes ios-push-in {
+  from {
+    opacity: 0;
+    transform: translate3d(42%, 0, 0);
+  }
+  35% {
+    opacity: 1;
+  }
+}
+
+@keyframes ios-push-out {
+  55% {
+    opacity: 0;
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(-26%, 0, 0) scale(0.97);
+    filter: brightness(0.7);
+  }
+}
+
+@keyframes ios-pop-in {
+  from {
+    opacity: 0;
+    transform: translate3d(-26%, 0, 0) scale(0.97);
+    filter: brightness(0.7);
+  }
+  45% {
+    opacity: 1;
+  }
+}
+
+@keyframes ios-pop-out {
+  50% {
+    opacity: 0;
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(42%, 0, 0);
+  }
+}
+
+html[data-page-transition-direction='right']::view-transition-new(page-in) {
+  animation: ios-push-in var(--dur-smooth) var(--spring-smooth) both;
+}
+
+html[data-page-transition-direction='right']::view-transition-old(page-out) {
+  animation: ios-push-out calc(var(--dur-smooth) * 0.7) var(--spring-smooth) both;
+}
+
+html[data-page-transition-direction='left']::view-transition-old(page-out) {
+  z-index: 1;
+  animation: ios-pop-out calc(var(--dur-smooth) * 0.7) var(--spring-smooth) both;
+}
+
+html[data-page-transition-direction='left']::view-transition-new(page-in) {
+  animation: ios-pop-in var(--dur-smooth) var(--spring-smooth) both;
+}
+
+/* Fallback for browsers without View Transitions: transform only, so the
+   glass inside keeps blurring the wallpaper during the animation */
+@keyframes slide-in-from-right {
+  from { transform: translate3d(40%, 0, 0); }
+}
+
+@keyframes slide-in-from-left {
+  from { transform: translate3d(-30%, 0, 0); }
+}
+
+/* Switching tabs on iOS swaps the content in place rather than pushing a
+   new screen, so tab-bar navigation gets a quick settle instead of a slide. */
+@keyframes tab-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+}
+
+.page-transition-tab {
+  animation: tab-in 420ms var(--spring-smooth) both;
+}
+
+.page-transition-right {
+  animation: slide-in-from-right var(--dur-smooth) var(--spring-smooth) both;
+}
+
+.page-transition-left {
+  animation: slide-in-from-left var(--dur-smooth) var(--spring-smooth) both;
+}
+
+/* Theme switch: the new theme grows out of the toggle as a circle */
+html[data-theme-transition]::view-transition-old(root),
+html[data-theme-transition]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Fixed chrome stays put while pages move underneath it. The nav has no
+   transition name of its own: a name would make it a "backdrop root" and
+   stop the frosted link track from seeing the page. Unnamed, it's part of
+   the root snapshot, which doesn't animate during page pushes anyway. */
+.dock {
+  view-transition-name: dock;
+}
+
+/* During a theme switch the chrome joins the circular reveal */
+html[data-theme-transition] .nav-shell,
+html[data-theme-transition] .nav-home,
+html[data-theme-transition] .nav-morph,
+html[data-theme-transition] .dock {
+  view-transition-name: none;
+}
+
+::view-transition-old(nav),
+::view-transition-new(nav),
+::view-transition-old(nav-home),
+::view-transition-new(nav-home),
+::view-transition-old(nav-morph),
+::view-transition-new(nav-morph),
+::view-transition-old(dock),
+::view-transition-new(dock) {
+  animation: none;
+}
+
+/* Scroll reveal, only where the browser can drive it off the compositor */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+
+    /* translate/scale (not transform) so hover lifts and tilts still work */
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        translate: 0 28px;
+        scale: 0.97;
+      }
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+   Scroll edge effect
+   Content fades out as it scrolls under the nav (and above the dock), the
+   way iOS 26 handles text under its bars. The fade is a mask on the page
+   content itself, not a band painted on top, so the wallpaper behind the
+   bars keeps moving untouched. --scroll-y and --viewport-h are kept up to
+   date by LiquidGlassRuntime; the mask is in page coordinates, so it has
+   to move down by the scroll distance to stay pinned to the screen.
+------------------------------------------------------------------- */
+html[data-scroll-fade] .page-root {
+  --fade-top: calc(var(--scroll-y, 0px) + 76px);
+  --solid-top: calc(var(--scroll-y, 0px) + 136px);
+  --solid-bottom: calc(var(--scroll-y, 0px) + var(--viewport-h, 100vh) - 96px);
+  --fade-bottom: calc(var(--scroll-y, 0px) + var(--viewport-h, 100vh) - 8px);
+  -webkit-mask-image: linear-gradient(180deg, transparent var(--fade-top), #000 var(--solid-top), #000 var(--solid-bottom), transparent var(--fade-bottom));
+  mask-image: linear-gradient(180deg, transparent var(--fade-top), #000 var(--solid-top), #000 var(--solid-bottom), transparent var(--fade-bottom));
+}
+
+@media (max-width: 639px) {
+  html[data-scroll-fade] .page-root {
+    --fade-top: calc(var(--scroll-y, 0px) + 56px);
+    --solid-top: calc(var(--scroll-y, 0px) + 116px);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Navigation bar
+   Desktop: one liquid glass capsule holding the logo and a tab bar.
+   Phones: the capsule disappears and the logo and menu float as their
+   own glass buttons.
+------------------------------------------------------------------- */
+.nav-shell {
+  position: relative;
+  border-radius: 999px;
+  transform-origin: top center;
+  transition: transform var(--dur-bouncy) var(--spring-bouncy);
+}
+
+/* Tab bar minimize: shrink while scrolling down, spring back on the way up */
+html[data-chrome='minimized'] .nav-shell {
+  transform: scale(0.88) translate3d(0, -4px, 0);
+}
+
+/* The bar's glass layer (see Navbar.jsx) */
+.nav-shell-glass[data-glass] {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+@media (max-width: 639px) {
+  /* Phones get separate floating bubbles instead of one bar. */
+  .nav-home {
+    view-transition-name: nav-home;
+  }
+
+  .nav-morph {
+    view-transition-name: nav-morph;
+  }
+
+  .nav-shell-glass[data-glass] {
+    display: none;
+  }
+
+  html[data-chrome='minimized'] .nav-shell {
+    transform: none;
+  }
+
+  .nav-home,
+  .nav-morph:not([data-open='true']) {
+    transition-property: translate, scale, transform, width, height;
+  }
+
+  html[data-chrome='minimized'] .nav-home,
+  html[data-chrome='minimized'] .nav-morph:not([data-open='true']) {
+    transform: scale(0.84);
+  }
+}
+
+@media (min-width: 640px) {
+  :root .nav-shell .nav-home.nav-home[data-glass] {
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  :root .nav-shell .nav-home.nav-home[data-glass]::before {
+    display: none;
+  }
+}
+
+.nav-menu {
+  position: relative;
+  border-radius: 999px;
+  /* The link track is frosted even though the outer bar is nearly clear,
+     so the labels always sit on a calm surface. */
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  background: color-mix(in srgb, var(--bg) 16%, transparent);
+  box-shadow: inset 0 0 0 0.5px var(--separator), inset 0 1px 3px rgba(0, 0, 0, 0.12);
+  cursor: default;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+:root[data-theme='light'] .nav-menu {
+  background: rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 0 0 0.5px rgba(16, 32, 52, 0.08), inset 0 1px 3px rgba(16, 32, 52, 0.06);
+}
+
+/* The selection lens: the same liquid glass as the nav bar ([data-glass]
+   gives it the bar's fill, rim light and, in Chromium, edge refraction).
+   --lift goes 0 to 1 while hovered, pressed or dragged: it swells and
+   casts a deeper shadow, like glass picked up off the surface. */
+.nav-lens[data-glass] {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 0;
+  width: 0;
+  z-index: 2;
+  border-radius: 999px;
+  pointer-events: none;
+  will-change: transform, width, scale;
+  transition: opacity 240ms var(--ease-out);
+  box-shadow:
+    var(--liquid-shadow),
+    0 calc(2px + 8px * var(--lift)) calc(8px + 20px * var(--lift)) rgb(0 0 0 / calc(0.1 + 0.22 * var(--lift)));
+  /* No blur here: the labels show through the lens, so it must stay sharp */
+  -webkit-backdrop-filter: saturate(170%) brightness(1.08);
+  backdrop-filter: saturate(170%) brightness(1.08);
+}
+
+html[data-liquid='refract'] .nav-lens[data-glass] {
+  backdrop-filter: var(--lg-filter, blur(0px)) saturate(170%) brightness(1.08);
+}
+
+:root[data-theme='light'] .nav-lens[data-glass] {
+  /* The bar's white fill, thinned: the lens sits over text it must not wash out */
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
+  box-shadow:
+    var(--liquid-shadow),
+    0 calc(2px + 8px * var(--lift)) calc(8px + 18px * var(--lift)) rgb(24 52 90 / calc(0.08 + 0.18 * var(--lift)));
+}
+
+.nav-link {
+  position: relative;
+  color: var(--label-2);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 300ms var(--ease-out);
+  -webkit-user-drag: none;
+}
+
+.nav-row .nav-link:hover {
+  color: var(--label);
+}
+
+/* The current page's label carries the tint, like a selected iOS tab */
+.nav-row .nav-link[data-active='true'] {
+  color: var(--tint);
+}
+
+.nav-home {
+  display: inline-flex;
+  border-radius: 999px;
+}
+
+.nav-home img {
+  transition: filter 300ms var(--ease-out);
+  -webkit-user-drag: none;
+}
+
+:root:not([data-theme='light']) .nav-home img {
+  filter: brightness(0) invert(1);
+}
+
+:root[data-theme='light'] .nav-home img {
+  filter: brightness(0) opacity(0.85);
+}
+
+.nav-action-bubble {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--label);
+}
+
+/* ------------------------------------------------------------------
+   Mobile menu: the button grows into the menu
+------------------------------------------------------------------- */
+.nav-morph {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: 26px;
+  transform-origin: top right;
+  transition:
+    width var(--dur-smooth) var(--spring-smooth),
+    height var(--dur-smooth) var(--spring-smooth),
+    translate var(--dur-bouncy) var(--spring-bouncy),
+    scale var(--dur-bouncy) var(--spring-bouncy),
+    transform var(--dur-bouncy) var(--spring-bouncy),
+    background 400ms var(--ease-out);
+}
+
+.nav-morph[data-open='true'] {
+  transition:
+    width var(--dur-bouncy) var(--spring-bouncy),
+    height var(--dur-bouncy) var(--spring-bouncy),
+    translate var(--dur-bouncy) var(--spring-bouncy),
+    scale var(--dur-bouncy) var(--spring-bouncy),
+    transform var(--dur-bouncy) var(--spring-bouncy),
+    background 400ms var(--ease-out);
+}
+
+.nav-morph.lg-press[data-pressed] {
+  transition:
+    width var(--dur-bouncy) var(--spring-bouncy),
+    height var(--dur-bouncy) var(--spring-bouncy),
+    translate 140ms var(--ease-out),
+    scale var(--dur-snappy) var(--spring-snappy),
+    transform var(--dur-bouncy) var(--spring-bouncy),
+    background 400ms var(--ease-out);
+}
+
+/* A touch more body once open so the menu text stays crisp */
+:root .nav-morph[data-open='true'][data-glass] {
+  --lg-blur: 10px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bg) 38%, rgba(255, 255, 255, 0.12)), color-mix(in srgb, var(--bg) 52%, transparent));
+}
+
+:root[data-theme='light'] .nav-morph[data-open='true'][data-glass] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(255, 255, 255, 0.6));
+}
+
+.nav-morph-toggle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  width: 52px;
+  height: 52px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 26px;
+  color: var(--label);
+}
+
+.nav-morph-toggle path {
+  transition: d 420ms var(--spring-snappy);
+}
+
+.nav-morph-list {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  gap: 2px;
+  width: min(296px, calc(100vw - 24px));
+  padding: 8px;
+}
+
+.nav-morph-list > :first-child {
+  margin-right: 44px;
+}
+
+.nav-morph-list > * {
+  opacity: 0;
+  transform: translate3d(10px, -10px, 0) scale(0.9);
+  filter: blur(6px);
+  transition:
+    opacity 160ms var(--ease-out),
+    transform 260ms var(--ease-out),
+    filter 160ms var(--ease-out),
+    translate var(--dur-bouncy) var(--spring-bouncy),
+    scale var(--dur-bouncy) var(--spring-bouncy),
+    background 200ms var(--ease-out);
+}
+
+.nav-morph[data-open='true'] .nav-morph-list > * {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition:
+    opacity 320ms var(--ease-out) calc(90ms + var(--i) * 35ms),
+    transform var(--dur-bouncy) var(--spring-bouncy) calc(60ms + var(--i) * 35ms),
+    filter 320ms var(--ease-out) calc(90ms + var(--i) * 35ms),
+    translate var(--dur-bouncy) var(--spring-bouncy),
+    scale var(--dur-bouncy) var(--spring-bouncy),
+    background 200ms var(--ease-out);
+}
+
+.nav-mobile-link {
+  position: relative;
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  padding: 0 1rem;
+  border-radius: 18px;
+  color: var(--label);
+  font-size: 1.02rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.nav-mobile-link[data-active='true'] {
+  color: var(--tint);
+  background: color-mix(in srgb, var(--label) 9%, transparent);
+}
+
+/* ------------------------------------------------------------------
+   Home hero
+------------------------------------------------------------------- */
+.hero-title {
+  color: var(--label);
+}
+
+.hero-name {
+  background-image: linear-gradient(180deg, var(--label) 20%, color-mix(in srgb, var(--label) 62%, var(--tint)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  padding-bottom: 0.08em;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-title,
+  .hero-subtitle {
+    animation: hero-in 900ms var(--ease-out) both;
+  }
+
+  .hero-subtitle {
+    animation-delay: 120ms;
+  }
+
+  @keyframes hero-in {
+    from {
+      opacity: 0;
+      filter: blur(12px);
+      transform: translate3d(0, 18px, 0) scale(0.98);
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+   Dock (floating socials)
+------------------------------------------------------------------- */
 .floating-socials {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 40;
+  z-index: 46;
   display: flex;
   justify-content: center;
   pointer-events: none;
-  padding-bottom: 16px;
-  transform: translateY(120%);
+  padding-bottom: max(18px, env(safe-area-inset-bottom));
+  transform: translate3d(0, 130%, 0) scale(0.9);
   opacity: 0;
-  transition: transform 0.32s ease, opacity 0.32s ease;
+  transition: transform var(--dur-bouncy) var(--spring-bouncy), opacity 260ms var(--ease-out);
 }
 
-.floating-socials-home,
 .floating-socials-visible {
-  transform: translateY(0);
+  transform: none;
   opacity: 1;
 }
 
 .social-buttons {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 12px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 10px 30px rgba(7, 20, 34, 0.18);
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 30px;
   pointer-events: auto;
 }
 
 .social-button {
+  position: relative;
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   width: 48px;
   height: 48px;
-  border-radius: 50%;
-  margin: 0 8px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
-  transition: all 0.3s ease;
+  border-radius: 16px;
+  color: var(--label);
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 1px -0.5px rgba(255, 255, 255, 0.55),
+    inset 0 -1px 1px -0.5px rgba(255, 255, 255, 0.18),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  transform-origin: bottom center;
+  will-change: transform;
 }
 
-.social-button:hover {
-  box-shadow: 0 12px 28px rgba(17, 121, 208, 0.22);
-  transform: translateY(-4px);
-  background: rgba(115, 193, 255, 0.22);
+:root[data-theme='light'] .social-button {
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow:
+    inset 0 1px 1px -0.5px rgba(255, 255, 255, 1),
+    inset 0 0 0 0.5px rgba(16, 32, 52, 0.06),
+    0 2px 6px -2px rgba(24, 52, 90, 0.2);
 }
 
-.social-buttons svg {
-  transition: 0.3s;
+/* macOS-style magnification: the hovered icon grows, its neighbours a bit */
+@media (hover: hover) and (pointer: fine) {
+  .social-button:hover {
+    transform: scale(1.2) translate3d(0, -6px, 0);
+    background: color-mix(in srgb, var(--tint) 22%, rgba(255, 255, 255, 0.08));
+  }
+
+  .social-button:has(+ .social-button:hover),
+  .social-button:hover + .social-button {
+    transform: scale(1.07) translate3d(0, -2px, 0);
+  }
+}
+
+.social-button svg {
   height: 20px;
-  fill: #edf7ff;
+  width: auto;
+  fill: currentColor;
 }
 
-.social-button:hover svg {
-  fill: #ffffff;
+.social-button.github svg {
+  width: 24px;
+  height: 24px;
 }
 
+.social-button img {
+  filter: brightness(0) invert(1);
+  -webkit-user-drag: none;
+}
+
+:root[data-theme='light'] .social-button img {
+  filter: brightness(0) opacity(0.85);
+}
+
+.dock-divider {
+  align-self: center;
+  width: 1px;
+  height: 28px;
+  margin: 0 2px;
+  background: var(--separator);
+}
+
+/* Theme toggle icons */
 .theme-toggle {
   position: relative;
 }
@@ -383,7 +1376,7 @@ body {
 .theme-icon {
   position: absolute;
   display: inline-flex;
-  transition: opacity 350ms ease, transform 450ms cubic-bezier(0.22, 1, 0.36, 1), filter 450ms ease;
+  transition: opacity 300ms var(--ease-out), transform var(--dur-bouncy) var(--spring-bouncy);
 }
 
 .theme-icon-current {
@@ -393,61 +1386,327 @@ body {
 
 .theme-icon-next {
   opacity: 0;
-  transform: rotate(-35deg) scale(0.55);
+  transform: rotate(-60deg) scale(0.5);
 }
 
-.theme-toggle:hover .theme-icon-current {
+@media (hover: hover) and (pointer: fine) {
+  .theme-toggle:hover .theme-icon-current {
+    opacity: 0;
+    transform: rotate(60deg) scale(0.5);
+  }
+
+  .theme-toggle:hover .theme-icon-next {
+    opacity: 1;
+    transform: rotate(0deg) scale(1.05);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Music island (see MusicIsland.jsx)
+   Pure black in both themes, like the iPhone's Dynamic Island. One shape
+   morphs between three sizes; each size has its own face that fades and
+   un-blurs in once the shape is on its way.
+------------------------------------------------------------------- */
+.music-island {
+  position: fixed;
+  top: 50%;
+  left: 12px;
+  z-index: 44;
+  width: 46px;
+  height: 124px;
+  overflow: hidden;
+  border-radius: 23px;
+  color: #fff;
+  background: #000;
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    0 2px 6px rgba(0, 0, 0, 0.3),
+    0 14px 36px -10px rgba(0, 0, 0, 0.6);
+  translate: 0 -50%;
+  transform-origin: left center;
+  transition:
+    width var(--dur-smooth) var(--spring-smooth),
+    height var(--dur-smooth) var(--spring-smooth),
+    border-radius var(--dur-smooth) var(--spring-smooth),
+    scale var(--dur-bouncy) var(--spring-bouncy),
+    --progress 600ms linear;
+}
+
+/* Opening overshoots a little, like the real island; closing settles */
+.music-island[data-mode='peek'],
+.music-island[data-mode='open'] {
+  transition:
+    width var(--dur-bouncy) var(--spring-bouncy),
+    height var(--dur-bouncy) var(--spring-bouncy),
+    border-radius var(--dur-bouncy) var(--spring-bouncy),
+    scale var(--dur-bouncy) var(--spring-bouncy),
+    --progress 600ms linear;
+}
+
+.music-island[data-mode='peek'] {
+  width: min(284px, calc(100vw - 24px));
+  height: 64px;
+  border-radius: 32px;
+}
+
+.music-island[data-mode='open'] {
+  /* Above the dock, so nothing ever covers Spotify's player */
+  z-index: 48;
+  width: min(360px, calc(100vw - 24px));
+  height: calc(352px + 16px);
+  border-radius: 30px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .music-island[data-mode='collapsed']:hover {
+    scale: 1.06;
+  }
+}
+
+.island-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
   opacity: 0;
-  transform: rotate(35deg) scale(0.55);
+  filter: blur(6px);
+  transform: scale(0.92);
+  pointer-events: none;
+  transition:
+    opacity 160ms var(--ease-out),
+    filter 160ms var(--ease-out),
+    transform 260ms var(--ease-out);
 }
 
-.theme-toggle:hover .theme-icon-next {
+.music-island[data-mode='collapsed'] .island-pill,
+.music-island[data-mode='peek'] .island-peek,
+.music-island[data-mode='open'] .island-player {
   opacity: 1;
-  transform: rotate(0deg) scale(1.18);
-  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.7));
+  filter: none;
+  transform: none;
+  pointer-events: auto;
+  transition:
+    opacity 320ms var(--ease-out) 90ms,
+    filter 320ms var(--ease-out) 90ms,
+    transform var(--dur-bouncy) var(--spring-bouncy) 40ms;
 }
 
-.social-button img {
-  transition: 0.3s;
-  filter: brightness(0) saturate(100%) invert(98%) sepia(3%) saturate(344%) hue-rotate(186deg) brightness(109%) contrast(104%);
+/* Collapsed: art in a progress ring, level bars underneath */
+.island-pill {
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
 }
 
-.social-button:hover img {
-  filter: brightness(0) saturate(100%) invert(100%) sepia(0%) saturate(0%) hue-rotate(93deg) brightness(103%) contrast(103%);
+.island-ring {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: conic-gradient(var(--accent) calc(var(--progress) * 1turn), rgba(255, 255, 255, 0.16) 0);
 }
 
-.social-button:not(.theme-toggle) svg,
-.social-button:not(.theme-toggle) img {
-  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1), filter 450ms ease;
+.island-art {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--size);
+  height: var(--size);
+  overflow: hidden;
+  border-radius: calc(var(--size) * 0.28);
+  background: #1c1c1e;
+  color: rgba(255, 255, 255, 0.7);
 }
 
-.social-button:not(.theme-toggle):hover svg,
-.social-button:not(.theme-toggle):hover img {
-  transform: rotate(10deg) scale(1.14);
+.island-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-drag: none;
 }
 
-.github svg {
-  width: 25px;
-  height: 25px;
+.island-note {
+  width: 60%;
+  height: 60%;
 }
 
+/* Level bars, tinted to the album like the real island */
+.island-bars {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 2px;
+  height: 16px;
+}
+
+.island-bars i {
+  width: 3px;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: scaleY(0.22);
+  transition: transform 400ms var(--ease-out);
+}
+
+.island-bars.is-playing i {
+  animation: island-bar 0.9s ease-in-out infinite alternate;
+}
+
+.island-bars.is-playing i:nth-child(2) { animation-duration: 0.7s; animation-delay: -0.3s; }
+.island-bars.is-playing i:nth-child(3) { animation-duration: 1.1s; animation-delay: -0.6s; }
+.island-bars.is-playing i:nth-child(4) { animation-duration: 0.8s; animation-delay: -0.15s; }
+
+@keyframes island-bar {
+  0% { transform: scaleY(0.25); }
+  50% { transform: scaleY(1); }
+  100% { transform: scaleY(0.45); }
+}
+
+/* Peek: a quick "now playing" when a new song starts */
+.island-peek {
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px 0 12px;
+}
+
+.island-peek-text {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.island-peek-label {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.island-peek-title {
+  overflow: hidden;
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Open: Spotify's player in a black frame. It keeps its full size while
+   the island morphs, so it's revealed rather than squashed. */
+.island-player {
+  padding: 8px;
+}
+
+.island-embed {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: calc(min(360px, 100vw - 24px) - 16px);
+  height: 352px;
+}
+
+.island-embed iframe {
+  display: block;
+  border-radius: 22px;
+}
+
+.island-fallback {
+  position: absolute;
+  inset: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border-radius: 22px;
+  background: #1c1c1e;
+  color: #fff;
+  font-weight: 600;
+  text-align: center;
+}
+
+.island-fallback-link {
+  color: #1ed760;
+  font-size: 0.9rem;
+}
+
+/* Phones: centred on the left edge it would sit on top of the headline, so
+   it moves to the bottom-left corner beside the dock and opens upward. */
 @media (max-width: 640px) {
+  .music-island {
+    top: auto;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    left: 8px;
+    width: 38px;
+    height: 104px;
+    border-radius: 19px;
+    translate: none;
+    transform-origin: left bottom;
+  }
+
+  .island-embed,
+  .island-fallback {
+    top: auto;
+    bottom: 8px;
+  }
+
+  .island-pill {
+    gap: 12px;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Responsive tuning
+------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  :root {
+    --glass-blur: 20px;
+    --radius-card: 24px;
+  }
+
   .social-buttons {
-    padding: 9px 8px;
+    gap: 6px;
+    padding: 8px;
+    border-radius: 26px;
   }
 
   .social-button {
-    width: 42px;
-    height: 42px;
-    margin: 0 6px;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 
-  .social-buttons svg {
-    height: 18px;
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
+}
 
-  .github svg {
-    width: 21px;
-    height: 21px;
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-fill: color-mix(in srgb, var(--bg) 92%, #fff);
+    --glass-fill-hover: color-mix(in srgb, var(--bg) 88%, #fff);
+    --liquid-fill-fallback: color-mix(in srgb, var(--bg) 90%, #fff);
   }
+}
 }

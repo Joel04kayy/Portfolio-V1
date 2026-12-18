@@ -1,19 +1,17 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import Image from 'next/image';
+import PushLink from './PushLink';
+
+// Feeds the cursor position to the glass highlight on each card
+const trackSheen = (event) => {
+  const rect = event.currentTarget.getBoundingClientRect()
+  event.currentTarget.style.setProperty('--mx', `${event.clientX - rect.left}px`)
+  event.currentTarget.style.setProperty('--my', `${event.clientY - rect.top}px`)
+}
 
 const Timeline = () => {
-  // Animation effect for timeline items
-  useEffect(() => {
-    const containers = document.querySelectorAll('.timeline-container-item');
-    containers.forEach((container, index) => {
-      setTimeout(() => {
-        container.style.opacity = '1';
-      }, 500 * (index + 1));
-    });
-  }, []);
-
   const timelineData = [
     {
       company: "Hammond Power Solutions",
@@ -21,6 +19,7 @@ const Timeline = () => {
       period: "May 2026 - Aug 2026",
       description: "At Hammond Power Solutions, I worked as a Business Systems IT Co-op on enterprise automation initiatives involving Dynamics 365 Finance & Operations, Power Automate, Copilot Studio, and applied AI. I designed and refined an AI sales order creation agent that extracts information from customer purchase orders and creates sales orders in D365, built OCR and structured data extraction workflows, and mapped D365 entities for customer and location lookup. I also prototyped Power Automate Desktop solutions for intelligent process automation and collaborated with the Business Systems Team to troubleshoot integrations, document processes, and translate technical solutions into practical business workflows.",
       skills: "Dynamics 365 Finance & Operations · Power Automate · Power Automate Desktop · Copilot Studio · AI Builder OCR · Dataverse · OData · API Integration · Prompt Engineering · Process Automation · Technical Documentation",
+      logo: "/HPSlogo.jpeg",
       side: "left"
     },
     {
@@ -29,6 +28,7 @@ const Timeline = () => {
       period: "Jan 2025 - Aug 2025",
       description: "At the University of Guelph, I acted as a Website Training & Support Specialist Co-op, delivering expert training and technical support for Drupal, Content Hub, and SharePoint to enhance client proficiency and platform efficiency. I developed comprehensive documentation, release notes, and training materials, ensuring clarity and accessibility for users. Additionally, I performed accessibility audits, collaborated with developers to resolve issues, and efficiently managed client design and customization requests within Agile Scrum frameworks—streamlining workflows and improving system usability.",
       skills: "Drupal · SharePoint · Content Hub · Technical Documentation · Training & Development · Accessibility Testing · Technical Support · Agile Scrum · Content Management Systems (CMS) · Project Management · User Experience (UX)",
+      logo: "/UOGlogo.jpeg",
       side: "right"
     },
     {
@@ -37,6 +37,7 @@ const Timeline = () => {
       period: "May 2024 - Sep 2024",
       description: "At More Than Circumstance, I supported the nonprofit's mission by leading a full website redesign to enhance user experience and engagement. Using Figma, I translated the manager's vision into wireframes and prototypes before bringing the design to life with Webflow and React. While guiding a team to execute tasks efficiently, I improved critical features including donations, e-commerce, blogs, and event updates, strengthening the platform's functionality. Through this process, I deepened my expertise in content management, site mapping, and accessibility compliance, ensuring the final product met AODA standards for an inclusive user experience.",
       skills: "Search Engine Optimization (SEO) · Front-End Development · Web Development · Webflow · Project Management · Cascading Style Sheets (CSS) · Content Management Systems (CMS) · React.js · Figma (Software) · Responsive Web Design",
+      logo: "/MTClogo.png",
       side: "left"
     },
     {
@@ -45,6 +46,7 @@ const Timeline = () => {
       period: "Jan 2024 - Aug 2024",
       description: "At Evstry, I played a key role in revamping the cash gift registry platform by leading website redesign efforts using Figma, CMS, Webflow, and React in close collaboration with the manager. I managed a team of five, ensuring efficient and timely task completion, while also overseeing ad campaigns, including SEO and pixel placement for YouTube, TikTok, and Instagram ads. Additionally, I enhanced user engagement by creating and managing email newsletters and facilitated smooth project execution by conducting regular team meetings to gather requirements, demo progress, and collect feedback—significantly improving platform performance and laying the groundwork for future app development.",
       skills: "Search Engine Optimization (SEO) · Front-End Development · Web Development · Webflow · Project Management · Cascading Style Sheets (CSS) · HTML · Content Management Systems (CMS) · React.js · Figma (Software) · JavaScript · Responsive Web Design",
+      logo: "/Elogo.png",
       side: "right"
     },
     {
@@ -53,6 +55,7 @@ const Timeline = () => {
       period: "Jun 2023 - Aug 2023",
       description: "As a Freelance Full-stack Developer for Spice Mart, I helped elevate Barrie's premier South Indian store by building a dynamic, full-stack website using Tailwind CSS, Next.js, MongoDB, and React. Collaborating with a peer, I integrated a RESTful API to optimize data management and implemented secure CRUD operations via Auth0 for enhanced security. The project empowered the client with easy self-updates for products, pricing, and weekly flyers—streamlining their digital operations. Through hands-on development, client meetings, and iterative research, I refined my project management, teamwork, and full-stack problem-solving skills while delivering a responsive, user-friendly platform.",
       skills: "Search Engine Optimization (SEO) · Tailwind CSS · Front-End Development · HTML · Content Management Systems (CMS) · React.js · Responsive Web Design",
+      logo: "/SMlogo.png",
       side: "left"
     }
   ];
@@ -61,524 +64,422 @@ const Timeline = () => {
     <div className="timeline-wrapper">
       <style>{`
         .timeline-wrapper {
-          min-height: 100vh;
           display: flex;
-          justify-content: center;
-          align-items: center;
-          padding: 20px;
           flex-direction: column;
-        }
-        
-        .timeline-main {
-          position: relative;
-          max-width: 1200px;
-          margin: 100px auto;
-          width: 100%;
-          padding-bottom: 140px;
-        }
-        
-        .timeline-line {
-          position: absolute;
-          left: 50%;
-          transform: translateX(-50%);
-          width: 10px;
-          height: 100%;
-          background: #1e2538;
-          border: 1px solid #1e2538;
-          animation: timeline-lineGrow 2s ease-out forwards;
-          border-radius: 6px;
-          top: 0;
-        }
-        
-        @keyframes timeline-lineGrow {
-          from { height: 0; }
-          to { height: 100%; }
-        }
-        
-        .timeline-container-item {
-          padding: 10px 80px;
-          position: relative;
-          width: 50%;
-          opacity: 1;
-          transition: opacity 0.5s ease-out;
+          align-items: center;
+          padding: 20px 0;
         }
 
-        .timeline-container-item:last-child {
-          margin-bottom: 160px;
-        }
-        
-        .timeline-text-box {
-          padding: 20px 30px;
-          background: #1e2538;
+        .timeline-main {
           position: relative;
-          border-radius: 6px;
-          font-size: 15px;
-          box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-          transform: translateY(-5px);
-          transition: transform 0.3s ease, background 0.3s ease, scale 0.3s ease;
+          width: 100%;
+          max-width: 1200px;
+          margin: 48px auto 0;
+          padding-bottom: 40px;
         }
-        
-        .timeline-text-box:hover {
-          background: #232b42;
-          transform: translateY(-5px) scale(1.05);
+
+        /* Thin glowing rail that draws itself in */
+        .timeline-line {
+          position: absolute;
+          top: 0;
+          bottom: 0;
+          left: 50%;
+          width: 2px;
+          margin-left: -1px;
+          border-radius: 2px;
+          background: linear-gradient(180deg, var(--tint), color-mix(in srgb, var(--tint) 40%, transparent) 70%, transparent);
+          box-shadow: 0 0 16px color-mix(in srgb, var(--tint) 60%, transparent);
+          transform-origin: top;
+          animation: timeline-draw 1.4s var(--ease-out) both;
         }
-        
-        .timeline-text-box h2 {
-          font-weight: 600;
-          color: #1ca0f4;
-          font-size: 1.35rem;
+
+        @keyframes timeline-draw {
+          from { transform: scaleY(0); }
         }
-        
-        .timeline-text-box h4 {
-          font-weight: 500;
-          color: #ffffff;
-          margin: 5px 0 10px;
+
+        .timeline-container-item {
+          position: relative;
+          width: 50%;
+          padding: 12px 64px;
         }
-        
-        .timeline-text-box small {
-          display: inline-block;
-          margin-bottom: 15px;
-          color: #1ca0f4;
-        }
-        
-        .timeline-text-box p {
-          color: #ffffff;
-        }
-        
+
         .timeline-left-container {
           left: 0;
         }
-        
+
         .timeline-right-container {
           left: 50%;
         }
-        
-        .timeline-left-arrow {
-          height: 0;
-          width: 0;
-          position: absolute;
-          top: 28px;
-          right: -15px;
-          z-index: 1;
-          border-top: 15px solid transparent;
-          border-bottom: 15px solid transparent;
-          border-left: 15px solid #1e2538;
-        }
-        
-        .timeline-right-arrow {
-          height: 0;
-          width: 0;
-          position: absolute;
-          top: 28px;
-          left: -15px;
-          z-index: 1;
-          border-top: 15px solid transparent;
-          border-bottom: 15px solid transparent;
-          border-right: 15px solid #1e2538;
-        }
-        
+
         .timeline-container-item::after {
-          content: '';
-          position: absolute;
-          width: 80px;
-          height: 80px;
-          right: -40px;
-          background-color: #1e2538;
-          border: 4px solid #1ca0f4;
-          top: 12px;
-          border-radius: 50%;
-          z-index: 1;
-          animation: timeline-pulse 4s infinite;
-          display: flex;
-          justify-content: center;
-          align-items: center;
+          display: none;
         }
 
+        .timeline-text-box {
+          padding: 24px 26px;
+          font-size: 15px;
+          line-height: 1.6;
+        }
+
+        .timeline-left-arrow,
+        .timeline-right-arrow {
+          display: none;
+        }
+
+        .timeline-panel-header {
+          display: block;
+          margin-bottom: 12px;
+        }
+
+        .timeline-panel-logo {
+          display: none;
+        }
+
+        .timeline-text-box .timeline-panel-heading h2 {
+          margin: 0;
+          color: var(--label);
+          font-size: 1.3rem;
+          font-weight: 700;
+          letter-spacing: -0.025em;
+        }
+
+        .timeline-text-box .timeline-panel-heading h4 {
+          margin: 4px 0 10px;
+          color: var(--tint);
+          font-weight: 600;
+          letter-spacing: -0.01em;
+        }
+
+        .timeline-text-box .timeline-panel-heading small {
+          display: inline-flex;
+          padding: 4px 10px;
+          border-radius: 999px;
+          background: var(--field-fill);
+          box-shadow: inset 0 0 0 0.5px var(--separator);
+          color: var(--label-2);
+          font-size: 0.75rem;
+          font-weight: 600;
+        }
+
+        .timeline-text-box p {
+          color: var(--label-2);
+        }
+
+        /* Collapsed text fades out with a mask (works on any glass colour)
+           and opens smoothly on hover */
+        .timeline-description-container {
+          position: relative;
+          overflow: hidden;
+          max-height: 6.4em;
+          -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent);
+          mask-image: linear-gradient(180deg, #000 55%, transparent);
+          transition: max-height 700ms var(--ease-out);
+        }
+
+        .timeline-text-box:hover .timeline-description-container,
+        .timeline-text-box:focus-within .timeline-description-container {
+          max-height: 40em;
+          -webkit-mask-image: none;
+          mask-image: none;
+        }
+
+        .timeline-description-preview,
+        .timeline-fade-gradient {
+          display: none;
+        }
+
+        .timeline-description-full {
+          display: block;
+          margin: 0;
+        }
+
+        .timeline-skills {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 6px;
+          margin-top: 16px;
+        }
+
+        .timeline-skill {
+          padding: 4px 9px;
+          border-radius: 999px;
+          background: color-mix(in srgb, var(--tint) 12%, transparent);
+          box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--tint) 30%, transparent);
+          color: var(--label-2);
+          font-size: 0.72rem;
+          font-weight: 550;
+          line-height: 1.35;
+        }
+
+        .timeline-skills-original {
+          display: none;
+        }
+
+        /* Logo node on the rail */
         .timeline-circle-image {
           position: absolute;
-          width: 72px;
-          height: 72px;
-          right: -36px;
-          top: 16px;
+          top: 22px;
+          right: -32px;
           z-index: 2;
           display: flex;
-          justify-content: center;
           align-items: center;
-          background-color: #1e2538;
-          border-radius: 50%;
+          justify-content: center;
+          width: 64px;
+          height: 64px;
           overflow: hidden;
+          border-radius: 50%;
+          background: #fff;
+          box-shadow:
+            0 0 0 4px color-mix(in srgb, var(--bg) 60%, transparent),
+            0 0 0 5px color-mix(in srgb, var(--tint) 55%, transparent),
+            0 0 24px color-mix(in srgb, var(--tint) 45%, transparent),
+            0 10px 24px -8px rgba(0, 0, 0, 0.5);
+          transition: transform var(--dur-bouncy) var(--spring-bouncy);
+        }
+
+        .timeline-container-item:hover .timeline-circle-image {
+          transform: scale(1.08);
+        }
+
+        .timeline-right-container .timeline-circle-image {
+          left: -32px;
+          right: auto;
         }
 
         .timeline-circle-image img {
-          max-width: 80%;
-          max-height: 80%;
+          max-width: 78%;
+          max-height: 78%;
           width: auto;
           height: auto;
           object-fit: contain;
         }
 
-        /* Specific adjustments for UOG logo */
-        .timeline-circle-image img[alt="University of Guelph Logo"] {
-          max-width: 110%;
-          max-height: 110%;
-          margin-top: -5px;
+        .timeline-circle-image img[alt="University of Guelph logo"] {
+          width: 130%;
+          height: 130%;
+          max-width: none;
+          max-height: none;
+          object-fit: cover;
         }
 
-        /* Specific adjustments for Evstry logo */
-        .timeline-circle-image img[alt="Evstry Logo"] {
-          max-width: 110%;
-          max-height: 110%;
-          margin-left: 5px;
-        }
-
-        /* Specific adjustments for MTC logo */
-        .timeline-circle-image img[alt="More Than Circumstance Logo"] {
-          max-width: 135%;
-          max-height: 135%;
-        }
-
-        /* Specific adjustments for Spice Mart logo */
-        .timeline-circle-image img[alt="Spice Mart Logo"] {
+        .timeline-circle-image img[alt="Evstry logo"] {
           max-width: 100%;
           max-height: 100%;
         }
 
-        /* Specific adjustments for Hammond Power Solutions logo */
-        .timeline-circle-image img[alt="Hammond Power Solutions Logo"] {
-          max-width: 115%;
-          max-height: 115%;
-        }
-        
-        .timeline-right-container::after {
-          left: -40px;
-        }
-        
-        .timeline-right-container .timeline-circle-image {
-          left: -36px;
-          right: auto;
-        }
-        
-        @keyframes timeline-pulse {
-          0% { 
-            box-shadow: 0 0 0 0 rgba(28, 160, 244, 0.7);
-            border: 4px solid #1ca0f4;
-          }
-          30% { 
-            box-shadow: 0 0 0 20px rgba(28, 160, 244, 0);
-            border: 4px solid #1ca0f4;
-          }
-          100% { 
-            box-shadow: 0 0 0 0 rgba(28, 160, 244, 0);
-            border: 4px solid #1ca0f4;
-          }
-        }
-        
-        /* Add sequential animation delays with infinite loop */
-        .timeline-container-item:nth-child(1)::after {
-          animation: timeline-pulse 4s infinite;
-          animation-delay: 0s;
-        }
-        
-        .timeline-container-item:nth-child(2)::after {
-          animation: timeline-pulse 4s infinite;
-          animation-delay: 1s;
-        }
-        
-        .timeline-container-item:nth-child(3)::after {
-          animation: timeline-pulse 4s infinite;
-          animation-delay: 2s;
-        }
-        
-        .timeline-container-item:nth-child(4)::after {
-          animation: timeline-pulse 4s infinite;
-          animation-delay: 3s;
+        .timeline-circle-image img[alt="More Than Circumstance logo"] {
+          width: 110%;
+          height: 110%;
+          max-width: none;
+          max-height: none;
+          object-fit: cover;
         }
 
-        .timeline-container-item:nth-child(5)::after {
-          animation: timeline-pulse 4s infinite;
-          animation-delay: 0.5s;
-        }
-        
-        .timeline-description-container {
-          position: relative;
-          overflow: hidden;
-          max-height: 100px;
-          transition: max-height 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        .timeline-circle-image img[alt="Spice Mart logo"] {
+          max-width: 100%;
+          max-height: 100%;
         }
 
-        .timeline-text-box:hover .timeline-description-container {
-          max-height: 500px;
-          transition: max-height 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        .timeline-circle-image img[alt="Hammond Power Solutions logo"] {
+          width: 100%;
+          height: 100%;
+          max-width: 100%;
+          max-height: 100%;
         }
 
-        .timeline-text-box:not(:hover) .timeline-description-container {
-          max-height: 100px;
-          transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .timeline-description-preview {
-          display: block;
-          margin-bottom: 10px;
-          transition: opacity 0.5s ease;
-        }
-
-        .timeline-description-full {
-          display: none;
-          opacity: 0;
-          transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .timeline-text-box:hover .timeline-description-preview {
-          display: none;
-          opacity: 0;
-          transition: opacity 0.5s ease;
-        }
-
-        .timeline-text-box:hover .timeline-description-full {
-          display: block;
-          opacity: 1;
-          transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-
-        .timeline-text-box:not(:hover) .timeline-description-full {
-          opacity: 0;
-          transition: opacity 0.5s ease;
-        }
-
-        @media screen and (max-width: 768px) {
-          .timeline-description-container,
-          .timeline-text-box:hover .timeline-description-container,
-          .timeline-text-box:not(:hover) .timeline-description-container {
-            max-height: none;
-          }
-
-          .timeline-description-preview {
-            display: none;
-          }
-
-          .timeline-description-full {
-            display: block;
-            opacity: 1;
-          }
-
-          .timeline-text-box:hover .timeline-description-preview,
-          .timeline-text-box:hover .timeline-description-full,
-          .timeline-text-box:not(:hover) .timeline-description-full {
-            display: block;
-            opacity: 1;
-          }
-        }
-
-        .timeline-fade-gradient {
-          position: absolute;
-          bottom: 0;
-          left: 0;
-          right: 0;
-          height: 30px;
-          background: linear-gradient(to bottom, transparent, #1e2538);
-          pointer-events: none;
-          transition: opacity 0.5s ease;
-        }
-
-        .timeline-text-box:hover .timeline-fade-gradient {
-          opacity: 0;
-          transition: opacity 0.5s ease;
-        }
-
-        .timeline-text-box:not(:hover) .timeline-fade-gradient {
-          opacity: 1;
-          transition: opacity 0.5s ease;
-        }
-        
-        @media screen and (max-width: 768px) {
-          .timeline-wrapper {
-            padding: 10px 0 40px;
-          }
-
-          .timeline-main {
-            margin: 12px auto 0;
-            max-width: 100%;
-            padding-bottom: 100px;
-          }
-
-          .timeline-line {
-            left: 26px;
-            width: 6px;
-          }
-
-          .timeline-container-item {
-            width: 100%;
-            padding: 0 0 20px 58px;
-            left: 0;
-            opacity: 1;
-          }
-
-          .timeline-container-item:last-child {
-            margin-bottom: 120px;
-          }
-
-          .timeline-text-box {
-            padding: 16px 16px 18px;
-            font-size: 14px;
-          }
-
-          .timeline-text-box h2 {
-            font-size: 1.2rem;
-          }
-
-          .timeline-text-box h4 {
-            font-size: 1rem;
-            line-height: 1.4;
-          }
-
-          .timeline-text-box small {
-            margin-bottom: 10px;
-            font-size: 0.8rem;
-          }
-
-          .timeline-right-container,
-          .timeline-left-container {
-            left: 0;
-          }
-
-          .timeline-left-arrow,
-          .timeline-right-arrow {
-            display: none;
-          }
-
-          .timeline-container-item::after {
-            display: none;
-          }
-
-          .timeline-circle-image {
-            position: absolute;
-            left: -4px;
-            right: auto;
-            width: 48px;
-            height: 48px;
-            top: 14px;
-            background: rgba(255,255,255,0.92);
-            border: 2px solid rgba(28, 160, 244, 0.9);
-            z-index: 3;
-          }
-
-          .timeline-circle-image img {
-            max-width: 72%;
-            max-height: 72%;
-            object-fit: contain;
-          }
-
-          .timeline-description-container,
-          .timeline-text-box:hover .timeline-description-container,
-          .timeline-text-box:not(:hover) .timeline-description-container {
-            max-height: none;
-          }
-
-          .timeline-description-preview {
-            display: none;
-          }
-
-          .timeline-description-full {
-            display: block;
-            opacity: 1;
-          }
-
-          .timeline-text-box:hover .timeline-description-full,
-          .timeline-text-box:not(:hover) .timeline-description-full {
-            display: block;
-            opacity: 1;
-          }
-
-          .timeline-fade-gradient {
-            display: none;
-          }
-        }
-
+        /* Work term report buttons */
         .work-term-buttons {
           display: flex;
-          gap: 20px;
-          justify-content: center;
           flex-wrap: wrap;
-          margin-top: 40px;
+          justify-content: center;
+          gap: 12px;
+          margin-top: 24px;
         }
 
         .work-term-button {
+          display: inline-flex;
           align-items: center;
-          background-image: linear-gradient(144deg, rgba(28, 160, 244, 1), rgba(45, 73, 255, 1) 50%, rgba(28, 160, 244, 1));
-          border: 0;
-          border-radius: 8px;
-          box-shadow: rgba(28, 160, 244, 0.2) 0 15px 30px -5px;
-          box-sizing: border-box;
-          color: #ffffff;
-          display: flex;
-          font-size: 18px;
           justify-content: center;
-          line-height: 1em;
-          width: 240px;
-          min-width: 240px;
-          padding: 3px;
+          min-width: 220px;
+          min-height: 52px;
+          padding: 0 22px;
+          border-radius: 999px;
+          color: var(--label);
+          font-size: 1rem;
+          font-weight: 600;
+          letter-spacing: -0.015em;
           text-decoration: none;
+          white-space: nowrap;
           user-select: none;
           -webkit-user-select: none;
           touch-action: manipulation;
-          white-space: nowrap;
-          cursor: pointer;
-          transition: all 0.3s;
+          transition:
+            transform var(--dur-soft) var(--spring-soft),
+            translate var(--dur-bouncy) var(--spring-bouncy),
+            scale var(--dur-bouncy) var(--spring-bouncy),
+            background 300ms var(--ease-out),
+            box-shadow 300ms var(--ease-out),
+            color 300ms var(--ease-out);
         }
 
-        .work-term-button:hover {
-          box-shadow: rgba(28, 160, 244, 0.4) 0 15px 30px -5px,
-                      rgba(28, 160, 244, 0.3) 0 0 20px;
-          transform: translateY(-2px);
+        .work-term-button[data-pressed] {
+          transition:
+            transform var(--dur-soft) var(--spring-soft),
+            translate 140ms var(--ease-out),
+            scale var(--dur-snappy) var(--spring-snappy),
+            background 300ms var(--ease-out),
+            box-shadow 300ms var(--ease-out),
+            color 300ms var(--ease-out);
         }
 
-        .work-term-button span {
-          background-color: #1e2538;
-          padding: 8px 24px;
-          border-radius: 6px;
-          width: 100%;
-          height: 100%;
-          transition: 300ms;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          text-align: center;
-          min-height: 35px;
+        .work-term-button > span {
+          display: grid;
+          place-items: center;
+        }
+
+        .work-term-button .default-text,
+        .work-term-button .hover-text,
+        .work-term-button .mobile-text {
+          grid-area: 1 / 1;
+          transition: opacity 250ms var(--ease-out), transform 450ms var(--ease-spring);
         }
 
         .work-term-button .hover-text {
-          display: none;
-          text-align: center;
-          width: 100%;
-          min-height: 35px;
-          align-items: center;
-          justify-content: center;
+          opacity: 0;
+          transform: translate3d(0, 8px, 0);
         }
 
-        .work-term-button .default-text {
-          min-height: 35px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-        }
-
-        .work-term-button:hover .default-text {
+        .work-term-button .mobile-text {
           display: none;
         }
 
-        .work-term-button:hover .hover-text {
-          display: flex;
+        @media (hover: hover) and (pointer: fine) {
+          .work-term-button:hover {
+            background: var(--glass-fill-hover);
+            box-shadow: var(--glass-shadow-hover);
+          }
+
+          a.work-term-button:hover {
+            color: var(--tint);
+            transform: translate3d(0, -2px, 0);
+          }
+
+          .work-term-button:hover .default-text {
+            opacity: 0;
+            transform: translate3d(0, -8px, 0);
+          }
+
+          .work-term-button:hover .hover-text {
+            opacity: 1;
+            transform: none;
+          }
+        }
+
+        .work-term-unavailable {
+          color: var(--label-3);
+          cursor: default;
         }
 
         @media screen and (max-width: 768px) {
-          .work-term-buttons {
-            flex-direction: column;
-            align-items: center;
+          .timeline-line,
+          .timeline-circle-image {
+            display: none;
           }
-          
-          .work-term-button {
+
+          .timeline-main {
+            margin-top: 12px;
+            padding-bottom: 8px;
+          }
+
+          .timeline-container-item,
+          .timeline-right-container,
+          .timeline-left-container {
+            left: 0;
             width: 100%;
-            max-width: 300px;
+            padding: 0 0 14px;
+          }
+
+          .timeline-text-box {
+            padding: 18px;
+            font-size: 14.5px;
+          }
+
+          .timeline-panel-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+            padding-bottom: 14px;
+            border-bottom: 0.5px solid var(--separator);
+          }
+
+          .timeline-panel-logo {
+            display: flex;
+            flex: 0 0 52px;
+            width: 52px;
+            height: 52px;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 6px;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.35);
+          }
+
+          .timeline-panel-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+          }
+
+          .timeline-panel-heading {
+            min-width: 0;
+            flex: 1;
+          }
+
+          .timeline-text-box .timeline-panel-heading h2 {
+            font-size: 1.1rem;
+            line-height: 1.25;
+          }
+
+          .timeline-text-box .timeline-panel-heading h4 {
+            margin: 3px 0 7px;
+            font-size: 0.86rem;
+            line-height: 1.35;
+          }
+
+          /* No hover on touch screens, so show everything */
+          .timeline-description-container {
+            max-height: none;
+            -webkit-mask-image: none;
+            mask-image: none;
+          }
+
+          .work-term-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            width: 100%;
+            max-width: 440px;
+            margin: 16px auto 0;
+          }
+
+          .work-term-button {
+            min-width: 0;
+            padding: 0 10px;
+            font-size: 0.9rem;
+            white-space: normal;
+            text-align: center;
+          }
+
+          .work-term-unavailable .default-text,
+          .work-term-unavailable .hover-text {
+            display: none;
+          }
+
+          .work-term-unavailable .mobile-text {
+            display: block;
           }
         }
       `}</style>
@@ -587,11 +488,18 @@ const Timeline = () => {
         <div className="timeline-line"></div>
         
         {timelineData.map((item, index) => (
-          <div key={index} className={`timeline-container-item timeline-${item.side}-container`}>
-            <div className="timeline-text-box">
-              <h2>{item.company}</h2>
-              <h4>{item.position}</h4>
-              <small>{item.period}</small>
+          <div key={item.company} className={`timeline-container-item reveal timeline-${item.side}-container`}>
+            <div className="timeline-text-box glass glass-card glass-sheen lift" tabIndex={0} onMouseMove={trackSheen}>
+              <div className="timeline-panel-header">
+                <div className="timeline-panel-logo">
+                  <Image src={item.logo} alt={`${item.company} logo`} width={120} height={120} />
+                </div>
+                <div className="timeline-panel-heading">
+                  <h2>{item.company}</h2>
+                  <h4>{item.position}</h4>
+                  <small>{item.period}</small>
+                </div>
+              </div>
               <div className="timeline-description-container">
                 <p className="timeline-description-preview">
                   {item.description.split(' ').slice(0, 30).join(' ')}...
@@ -602,88 +510,50 @@ const Timeline = () => {
                 <div className="timeline-fade-gradient"></div>
               </div>
               {item.skills && (
-                <div className="mt-4">
-                  <p className="text-sm text-gray-400">Skills: {item.skills}</p>
+                <div className="timeline-skills" aria-label="Skills">
+                  {item.skills.split(' · ').map((skill) => (
+                    <span className="timeline-skill" key={skill}>{skill}</span>
+                  ))}
                 </div>
               )}
+              {item.skills && <p className="timeline-skills-original">Skills: {item.skills}</p>}
               <span className={`timeline-${item.side}-arrow`}></span>
             </div>
-            {index === 0 && (
-              <div className="timeline-circle-image hover:scale-110 transition-transform duration-300">
-                <Image
-                  src="/HPSlogo.jpeg"
-                  alt="Hammond Power Solutions Logo"
-                  width={100}
-                  height={100}
-                />
-              </div>
-            )}
-            {index === 1 && (
-              <div className="timeline-circle-image hover:scale-110 transition-transform duration-300">
-                <Image 
-                  src="/UOGlogo.jpeg" 
-                  alt="University of Guelph Logo"
-                  width={100}
-                  height={100}
-                />
-              </div>
-            )}
-            {index === 2 && (
-              <div className="timeline-circle-image hover:scale-110 transition-transform duration-300">
-                <Image 
-                  src="/MTClogo.png" 
-                  alt="More Than Circumstance Logo"
-                  width={100}
-                  height={100}
-                />
-              </div>
-            )}
-            {index === 3 && (
-              <div className="timeline-circle-image hover:scale-110 transition-transform duration-300">
-                <Image 
-                  src="/Elogo.png" 
-                  alt="Evstry Logo"
-                  width={100}
-                  height={100}
-                />
-              </div>
-            )}
-            {index === 4 && (
-              <div className="timeline-circle-image hover:scale-110 transition-transform duration-300">
-                <Image 
-                  src="/SMlogo.png" 
-                  alt="Spice Mart Logo"
-                  width={100}
-                  height={100}
-                />
-              </div>
-            )}
+            <div className={`timeline-circle-image ${index === 0 ? 'hps-logo-holder' : ''}`}>
+              <Image
+                src={item.logo}
+                alt={`${item.company} logo`}
+                width={100}
+                height={100}
+              />
+            </div>
           </div>
         ))}
       </div>
       <div className="work-term-buttons">
-        <a href="/work-term-1" className="work-term-button">
+        <PushLink href="/work-term-1" className="work-term-button glass glass-pill lg-press">
           <span>
             <span className="default-text">Work Term 1 Report</span>
             <span className="hover-text">View Report</span>
           </span>
-        </a>
-        <a href="/work-term-2" className="work-term-button">
+        </PushLink>
+        <PushLink href="/work-term-2" className="work-term-button glass glass-pill lg-press">
           <span>
             <span className="default-text">Work Term 2 Report</span>
             <span className="hover-text">View Report</span>
           </span>
-        </a>
-        <a href="/work-term-3" className="work-term-button">
+        </PushLink>
+        <PushLink href="/work-term-3" className="work-term-button glass glass-pill lg-press">
           <span>
             <span className="default-text">Work Term 3 Report</span>
             <span className="hover-text">View Report</span>
           </span>
-        </a>
-        <div className="work-term-button">
+        </PushLink>
+        <div className="work-term-button work-term-unavailable glass glass-pill" aria-disabled="true">
           <span>
             <span className="default-text">Work Term 4 Report</span>
             <span className="hover-text">Not available yet</span>
+            <span className="mobile-text">Coming soon</span>
           </span>
         </div>
       </div>

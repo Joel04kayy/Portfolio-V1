@@ -11,11 +11,46 @@ export default function ThemeToggle() {
     document.documentElement.dataset.theme = savedTheme
   }, [])
 
-  const toggleTheme = () => {
-    const nextTheme = theme === 'dark' ? 'light' : 'dark'
+  const applyTheme = (nextTheme) => {
     setTheme(nextTheme)
     document.documentElement.dataset.theme = nextTheme
-    window.localStorage.setItem('portfolio-theme', nextTheme)
+    try {
+      window.localStorage.setItem('portfolio-theme', nextTheme)
+    } catch (error) {
+      // Private browsing can block storage; the theme still switches.
+    }
+  }
+
+  // The new theme spreads out from the button as a circle, like the
+  // appearance switch in iOS Control Center.
+  const toggleTheme = (event) => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark'
+    const root = document.documentElement
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+    if (!document.startViewTransition || reduceMotion) {
+      applyTheme(nextTheme)
+      return
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect()
+    const x = rect.left + rect.width / 2
+    const y = rect.top + rect.height / 2
+    const radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y))
+
+    root.dataset.themeTransition = 'true'
+    const transition = document.startViewTransition(() => applyTheme(nextTheme))
+
+    transition.ready.then(() => {
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 650, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', pseudoElement: '::view-transition-new(root)' },
+      )
+    })
+
+    transition.finished.finally(() => {
+      delete root.dataset.themeTransition
+    })
   }
 
   return (
@@ -24,7 +59,7 @@ export default function ThemeToggle() {
       onClick={toggleTheme}
       aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
       title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-      className="social-button theme-toggle"
+      className="social-button lg-press theme-toggle"
     >
       <span className={`theme-icon theme-icon-current ${theme === 'dark' ? 'theme-icon-moon' : 'theme-icon-sun'}`}>
         {theme === 'dark' ? (

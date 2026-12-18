@@ -45,33 +45,33 @@ export default function SkillsScroll() {
 
   return (
     <div className="w-full py-8">
-      <h3 className="text-3xl font-bold text-center mb-8 sm:text-4xl sm:mb-12">Skills</h3>
+      <h3 className="large-title mb-8 text-center sm:mb-10">Skills</h3>
       <div className="space-y-6 sm:space-y-8">
         {/* First Row */}
-        <div className="relative overflow-hidden">
+        <div className="marquee relative overflow-hidden py-2">
           <div className="animate-scroll-left flex gap-2 whitespace-nowrap sm:gap-4">
             {extendedFirstHalf.map((skill, index) => (
               <div
                 key={`${skill.name}-${index}-first`}
-                className="inline-flex min-w-[90px] flex-col items-center rounded-lg p-3 sm:min-w-[120px] sm:p-4"
+                className="skill-chip glass glass-lite inline-flex min-w-[96px] flex-col items-center rounded-[20px] px-4 py-3 sm:min-w-[128px] sm:px-5"
               >
-                <span className="mb-1 text-[10px] text-blue-400 sm:text-sm">{skill.category}</span>
-                <span className="text-xs text-white sm:text-base">{skill.name}</span>
+                <span className="mb-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-tint sm:text-[11px]">{skill.category}</span>
+                <span className="text-sm font-semibold tracking-[-0.01em] text-label sm:text-base">{skill.name}</span>
               </div>
             ))}
           </div>
         </div>
 
         {/* Second Row */}
-        <div className="relative overflow-hidden">
+        <div className="marquee relative overflow-hidden py-2">
           <div className="animate-scroll-right flex gap-2 whitespace-nowrap sm:gap-4">
             {extendedSecondHalf.map((skill, index) => (
               <div
                 key={`${skill.name}-${index}-second`}
-                className="inline-flex min-w-[90px] flex-col items-center rounded-lg p-3 sm:min-w-[120px] sm:p-4"
+                className="skill-chip glass glass-lite inline-flex min-w-[96px] flex-col items-center rounded-[20px] px-4 py-3 sm:min-w-[128px] sm:px-5"
               >
-                <span className="mb-1 text-[10px] text-blue-400 sm:text-sm">{skill.category}</span>
-                <span className="text-xs text-white sm:text-base">{skill.name}</span>
+                <span className="mb-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-tint sm:text-[11px]">{skill.category}</span>
+                <span className="text-sm font-semibold tracking-[-0.01em] text-label sm:text-base">{skill.name}</span>
               </div>
             ))}
           </div>
@@ -79,29 +79,35 @@ export default function SkillsScroll() {
       </div>
 
       <style jsx>{`
+        .animate-scroll-left,
+        .animate-scroll-right {
+          width: max-content;
+          will-change: transform;
+        }
+
         .animate-scroll-left {
-          animation: scrollLeft 40s linear infinite;
+          animation: scrollLeft 60s linear infinite;
         }
 
         .animate-scroll-right {
-          animation: scrollRight 40s linear infinite;
+          animation: scrollRight 60s linear infinite;
         }
 
         @keyframes scrollLeft {
           0% {
-            transform: translateX(0);
+            transform: translate3d(0, 0, 0);
           }
           100% {
-            transform: translateX(-50%);
+            transform: translate3d(-50%, 0, 0);
           }
         }
 
         @keyframes scrollRight {
           0% {
-            transform: translateX(-50%);
+            transform: translate3d(-50%, 0, 0);
           }
           100% {
-            transform: translateX(0);
+            transform: translate3d(0, 0, 0);
           }
         }
 
