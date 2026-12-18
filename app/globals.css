@@ -440,20 +440,22 @@ body {
   position: relative;
   isolation: isolate;
   background: var(--liquid-fill-fallback);
-  -webkit-backdrop-filter: blur(var(--liquid-blur-fallback)) saturate(190%) brightness(1.04);
-  backdrop-filter: blur(var(--liquid-blur-fallback)) saturate(190%) brightness(1.04);
+  -webkit-backdrop-filter: blur(var(--liquid-blur-fallback)) saturate(125%);
+  backdrop-filter: blur(var(--liquid-blur-fallback)) saturate(125%);
   box-shadow: var(--liquid-shadow);
 }
 
 html[data-liquid='refract'] [data-glass] {
   background: var(--liquid-fill);
-  backdrop-filter: var(--lg-filter, blur(0px)) blur(var(--lg-blur, 0.5px)) saturate(170%) brightness(1.06);
+  /* Only a light colour lift: clear glass should show what's behind it.
+     A strong boost turned the vivid wallpaper into a solid-looking slab. */
+  backdrop-filter: var(--lg-filter, blur(0px)) blur(var(--lg-blur, 0.5px)) saturate(115%);
 }
 
 /* Chrome doesn't clip SVG backdrop filters to the rounded shape inside a
    view transition snapshot, so plain blur stands in while one runs. */
 html[data-liquid='refract'][data-view-transition] [data-glass] {
-  backdrop-filter: blur(var(--liquid-blur-fallback)) saturate(190%) brightness(1.04);
+  backdrop-filter: blur(var(--liquid-blur-fallback)) saturate(125%);
 }
 
 /* ------------------------------------------------------------------
@@ -687,6 +689,13 @@ html[data-liquid='refract'][data-view-transition] [data-glass] {
   color: var(--label);
 }
 
+/* Contact form's send button: the same glass pill as the work term
+   buttons, with a tinted label so it still reads as the main action */
+.btn-glass.btn-send {
+  min-height: 52px;
+  color: var(--tint);
+}
+
 @media (hover: hover) and (pointer: fine) {
   .btn-glass:hover {
     background: var(--glass-fill-hover);
@@ -700,11 +709,12 @@ html[data-liquid='refract'][data-view-transition] [data-glass] {
   display: block;
   width: 100%;
   margin-top: 0.4rem;
-  padding: 0.8rem 1rem;
+  padding: 0.85rem 1rem;
   border: 0;
-  border-radius: 14px;
-  background: var(--field-fill);
-  box-shadow: inset 0 0 0 1px var(--separator);
+  border-radius: 16px;
+  /* Same frosted material as the nav's link track and the dock buttons */
+  background: color-mix(in srgb, var(--bg) 16%, transparent);
+  box-shadow: inset 0 0 0 0.5px var(--separator), inset 0 1px 3px rgba(0, 0, 0, 0.12);
   color: var(--label);
   /* 16px stops iOS Safari from zooming in when a field is focused */
   font-size: 16px;
@@ -714,13 +724,18 @@ html[data-liquid='refract'][data-view-transition] [data-glass] {
   appearance: none;
 }
 
+:root[data-theme='light'] .field {
+  background: rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 0 0 0.5px rgba(16, 32, 52, 0.08), inset 0 1px 3px rgba(16, 32, 52, 0.06);
+}
+
 .field::placeholder {
   color: var(--label-3);
 }
 
-.field:focus {
+.field:focus,
+:root[data-theme='light'] .field:focus {
   outline: none;
-  background: color-mix(in srgb, var(--field-fill) 60%, rgba(255, 255, 255, 0.08));
   box-shadow:
     inset 0 0 0 1.5px var(--tint),
     0 0 0 4px color-mix(in srgb, var(--tint) 22%, transparent);
@@ -728,7 +743,41 @@ html[data-liquid='refract'][data-view-transition] [data-glass] {
 
 textarea.field {
   resize: vertical;
-  min-height: 7.5rem;
+  min-height: 8.5rem;
+}
+
+/* Off-screen spam trap on the contact form */
+.contact-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.contact-status {
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.contact-status-ok {
+  color: var(--tint);
+}
+
+.contact-status-error {
+  color: #ff6b6b;
+}
+
+:root[data-theme='light'] .contact-status-error {
+  color: #d93a3a;
+}
+
+.contact-socials {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 10px;
 }
 
 .field-label {
@@ -873,14 +922,13 @@ html[data-theme-transition]::view-transition-new(root) {
    stop the frosted link track from seeing the page. Unnamed, it's part of
    the root snapshot, which doesn't animate during page pushes anyway. */
 .dock {
-  view-transition-name: dock;
+  position: relative;
 }
 
 /* During a theme switch the chrome joins the circular reveal */
 html[data-theme-transition] .nav-shell,
 html[data-theme-transition] .nav-home,
-html[data-theme-transition] .nav-morph,
-html[data-theme-transition] .dock {
+html[data-theme-transition] .nav-morph {
   view-transition-name: none;
 }
 
@@ -889,9 +937,7 @@ html[data-theme-transition] .dock {
 ::view-transition-old(nav-home),
 ::view-transition-new(nav-home),
 ::view-transition-old(nav-morph),
-::view-transition-new(nav-morph),
-::view-transition-old(dock),
-::view-transition-new(dock) {
+::view-transition-new(nav-morph) {
   animation: none;
 }
 
@@ -916,31 +962,6 @@ html[data-theme-transition] .dock {
 }
 
 /* ------------------------------------------------------------------
-   Scroll edge effect
-   Content fades out as it scrolls under the nav (and above the dock), the
-   way iOS 26 handles text under its bars. The fade is a mask on the page
-   content itself, not a band painted on top, so the wallpaper behind the
-   bars keeps moving untouched. --scroll-y and --viewport-h are kept up to
-   date by LiquidGlassRuntime; the mask is in page coordinates, so it has
-   to move down by the scroll distance to stay pinned to the screen.
-------------------------------------------------------------------- */
-html[data-scroll-fade] .page-root {
-  --fade-top: calc(var(--scroll-y, 0px) + 76px);
-  --solid-top: calc(var(--scroll-y, 0px) + 136px);
-  --solid-bottom: calc(var(--scroll-y, 0px) + var(--viewport-h, 100vh) - 96px);
-  --fade-bottom: calc(var(--scroll-y, 0px) + var(--viewport-h, 100vh) - 8px);
-  -webkit-mask-image: linear-gradient(180deg, transparent var(--fade-top), #000 var(--solid-top), #000 var(--solid-bottom), transparent var(--fade-bottom));
-  mask-image: linear-gradient(180deg, transparent var(--fade-top), #000 var(--solid-top), #000 var(--solid-bottom), transparent var(--fade-bottom));
-}
-
-@media (max-width: 639px) {
-  html[data-scroll-fade] .page-root {
-    --fade-top: calc(var(--scroll-y, 0px) + 56px);
-    --solid-top: calc(var(--scroll-y, 0px) + 116px);
-  }
-}
-
-/* ------------------------------------------------------------------
    Navigation bar
    Desktop: one liquid glass capsule holding the logo and a tab bar.
    Phones: the capsule disappears and the logo and menu float as their
@@ -958,13 +979,28 @@ html[data-chrome='minimized'] .nav-shell {
   transform: scale(0.88) translate3d(0, -4px, 0);
 }
 
-/* The bar's glass layer (see Navbar.jsx) */
-.nav-shell-glass[data-glass] {
+/* The bar's glass layer (see Navbar.jsx).
+   Deliberately clear: no tint, no colour boost, no frost, so what's behind
+   it shows through unchanged (measured pixel for pixel against the bare
+   background). The glass reads through its lit rim, the edge refraction
+   and its shadow, which is what makes liquid glass look like glass. */
+.nav-shell-glass[data-glass],
+.dock-glass[data-glass] {
   position: absolute;
   inset: 0;
   z-index: 0;
   border-radius: inherit;
   pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 60%);
+  /* Safari can't refract, so a hair of blur stands in for the bend */
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+html[data-liquid='refract'] .nav-shell-glass[data-glass],
+html[data-liquid='refract'] .dock-glass[data-glass] {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 60%);
+  backdrop-filter: var(--lg-filter, blur(0px));
 }
 
 @media (max-width: 639px) {
@@ -997,11 +1033,18 @@ html[data-chrome='minimized'] .nav-shell {
 }
 
 @media (min-width: 640px) {
+  /* Desktop: the logo sits on the same frosted surface as the link track,
+     sized to match it, so both read as solid pieces inside the clear bar. */
   :root .nav-shell .nav-home.nav-home[data-glass] {
-    background: none;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
+    background: color-mix(in srgb, var(--bg) 16%, transparent);
+    box-shadow: inset 0 0 0 0.5px var(--separator), inset 0 1px 3px rgba(0, 0, 0, 0.12);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+  }
+
+  :root[data-theme='light'] .nav-shell .nav-home.nav-home[data-glass] {
+    background: rgba(255, 255, 255, 0.24);
+    box-shadow: inset 0 0 0 0.5px rgba(16, 32, 52, 0.08), inset 0 1px 3px rgba(16, 32, 52, 0.06);
   }
 
   :root .nav-shell .nav-home.nav-home[data-glass]::before {
@@ -1087,6 +1130,14 @@ html[data-liquid='refract'] .nav-lens[data-glass] {
 .nav-home {
   display: inline-flex;
   border-radius: 999px;
+}
+
+/* A small springy grow on hover. Uses transform, so it stacks with the
+   press swell (which uses the separate scale property). */
+@media (hover: hover) and (pointer: fine) {
+  .nav-home:hover {
+    transform: scale(1.1);
+  }
 }
 
 .nav-home img {
@@ -1309,22 +1360,20 @@ html[data-liquid='refract'] .nav-lens[data-glass] {
   width: 48px;
   height: 48px;
   border-radius: 16px;
+  z-index: 1;
   color: var(--label);
-  background: rgba(255, 255, 255, 0.08);
-  box-shadow:
-    inset 0 1px 1px -0.5px rgba(255, 255, 255, 0.55),
-    inset 0 -1px 1px -0.5px rgba(255, 255, 255, 0.18),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.08);
+  /* Same frosted material as the nav's link track */
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  background: color-mix(in srgb, var(--bg) 16%, transparent);
+  box-shadow: inset 0 0 0 0.5px var(--separator), inset 0 1px 3px rgba(0, 0, 0, 0.12);
   transform-origin: bottom center;
   will-change: transform;
 }
 
 :root[data-theme='light'] .social-button {
-  background: rgba(255, 255, 255, 0.5);
-  box-shadow:
-    inset 0 1px 1px -0.5px rgba(255, 255, 255, 1),
-    inset 0 0 0 0.5px rgba(16, 32, 52, 0.06),
-    0 2px 6px -2px rgba(24, 52, 90, 0.2);
+  background: rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 0 0 0.5px rgba(16, 32, 52, 0.08), inset 0 1px 3px rgba(16, 32, 52, 0.06);
 }
 
 /* macOS-style magnification: the hovered icon grows, its neighbours a bit */
@@ -1361,6 +1410,8 @@ html[data-liquid='refract'] .nav-lens[data-glass] {
 }
 
 .dock-divider {
+  position: relative;
+  z-index: 1;
   align-self: center;
   width: 1px;
   height: 28px;

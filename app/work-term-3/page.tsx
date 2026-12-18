@@ -87,7 +87,7 @@ export default function WorkTerm3() {
 
       <section className="pt-32 sm:pt-36 pb-32 px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="max-w-7xl mx-auto">
-          <PushLink href="/experience" direction="left" className="back-button glass glass-pill lg-press">
+          <PushLink href="/experience#work-term-reports" direction="left" className="back-button glass glass-pill lg-press">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" className="h-4 w-4">
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 18 9 12l6-6" />
             </svg>

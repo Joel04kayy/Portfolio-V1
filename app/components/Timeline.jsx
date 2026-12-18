@@ -16,7 +16,7 @@ const Timeline = () => {
     {
       company: "Hammond Power Solutions",
       position: "Business Systems IT Co-op",
-      period: "May 2026 - Aug 2026",
+      period: "May 2026 - Dec 2026",
       description: "At Hammond Power Solutions, I worked as a Business Systems IT Co-op on enterprise automation initiatives involving Dynamics 365 Finance & Operations, Power Automate, Copilot Studio, and applied AI. I designed and refined an AI sales order creation agent that extracts information from customer purchase orders and creates sales orders in D365, built OCR and structured data extraction workflows, and mapped D365 entities for customer and location lookup. I also prototyped Power Automate Desktop solutions for intelligent process automation and collaborated with the Business Systems Team to troubleshoot integrations, document processes, and translate technical solutions into practical business workflows.",
       skills: "Dynamics 365 Finance & Operations · Power Automate · Power Automate Desktop · Copilot Studio · AI Builder OCR · Dataverse · OData · API Integration · Prompt Engineering · Process Automation · Technical Documentation",
       logo: "/HPSlogo.jpeg",
@@ -287,13 +287,22 @@ const Timeline = () => {
           max-height: 100%;
         }
 
+        /* Work term reports: heading, also the target the reports' back
+           buttons link to, so it clears the floating nav when scrolled to */
+        /* Matches the Skills heading on the Projects page: same title size
+           and the same gaps above and below */
+        .work-term-heading {
+          margin: 57px 0 40px;
+          text-align: center;
+          scroll-margin-top: 120px;
+        }
+
         /* Work term report buttons */
         .work-term-buttons {
           display: flex;
           flex-wrap: wrap;
           justify-content: center;
           gap: 12px;
-          margin-top: 24px;
         }
 
         .work-term-button {
@@ -456,13 +465,17 @@ const Timeline = () => {
             mask-image: none;
           }
 
+          .work-term-heading {
+            margin: 84px 0 32px;
+          }
+
           .work-term-buttons {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 10px;
             width: 100%;
             max-width: 440px;
-            margin: 16px auto 0;
+            margin: 0 auto;
           }
 
           .work-term-button {
@@ -530,6 +543,7 @@ const Timeline = () => {
           </div>
         ))}
       </div>
+      <h2 id="work-term-reports" className="work-term-heading large-title">Work Term Reports</h2>
       <div className="work-term-buttons">
         <PushLink href="/work-term-1" className="work-term-button glass glass-pill lg-press">
           <span>
@@ -549,13 +563,12 @@ const Timeline = () => {
             <span className="hover-text">View Report</span>
           </span>
         </PushLink>
-        <div className="work-term-button work-term-unavailable glass glass-pill" aria-disabled="true">
+        <PushLink href="/work-term-4" className="work-term-button glass glass-pill lg-press">
           <span>
             <span className="default-text">Work Term 4 Report</span>
-            <span className="hover-text">Not available yet</span>
-            <span className="mobile-text">Coming soon</span>
+            <span className="hover-text">View Report</span>
           </span>
-        </div>
+        </PushLink>
       </div>
     </div>
   );

@@ -41,7 +41,6 @@ export default function LiquidGlassRuntime() {
 
     cleanups.push(setUpPress(reduceMotion))
     cleanups.push(setUpMinimize(root))
-    cleanups.push(setUpScrollFade(root))
 
     return () => cleanups.forEach((fn) => fn())
   }, [])
@@ -325,24 +324,3 @@ function setUpMinimize(root) {
   }
 }
 
-// Feeds the scroll position and viewport height to the content fade mask
-// in globals.css (see "Scroll edge effect").
-function setUpScrollFade(root) {
-  // Written straight from the scroll event (not deferred to the next
-  // animation frame) so the fade never trails a frame behind fast scrolling.
-  const update = () => {
-    root.style.setProperty('--scroll-y', `${Math.round(window.scrollY)}px`)
-    root.style.setProperty('--viewport-h', `${window.innerHeight}px`)
-  }
-
-  update()
-  root.dataset.scrollFade = 'on'
-  window.addEventListener('scroll', update, { passive: true })
-  window.addEventListener('resize', update)
-
-  return () => {
-    window.removeEventListener('scroll', update)
-    window.removeEventListener('resize', update)
-    delete root.dataset.scrollFade
-  }
-}

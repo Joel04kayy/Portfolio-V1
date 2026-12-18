@@ -14,13 +14,16 @@ export default function FloatingSocials() {
     setIsVisible(isHome)
     if (isHome) return
 
-    // Mouse: reveal the dock when the pointer nears the bottom edge (like macOS).
+    // Mouse: reveal the dock when the pointer reaches the bottom edge, and keep
+    // it up while the pointer stays over the dock's area (like macOS). Only the
+    // very edge opens it, so reaching for a button low on the page doesn't.
     // Touch: reveal it when scrolling up or reaching the end of the page (like Safari's toolbar).
     const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
 
     if (finePointer) {
       const handlePointerMove = (event) => {
-        setIsVisible(event.clientY > window.innerHeight - 120)
+        const fromBottom = window.innerHeight - event.clientY
+        setIsVisible((visible) => (visible ? fromBottom < 120 : fromBottom < 28))
       }
       const handlePointerLeave = () => setIsVisible(false)
 
@@ -57,7 +60,10 @@ export default function FloatingSocials() {
 
   return (
     <div className={`floating-socials ${isVisible ? 'floating-socials-visible' : ''}`}>
-      <div className="dock social-buttons glass" data-glass="dock">
+      <div className="dock social-buttons">
+        {/* Clear glass on its own layer, like the nav bar, so the frosted
+            buttons can blur the page behind them */}
+        <div className="dock-glass" data-glass="bar" aria-hidden="true" />
         <a href="https://github.com/Joel04kayy" target="_blank" rel="noopener noreferrer" className="social-button lg-press github" aria-label="GitHub">
           <svg className="cf-icon-svg" xmlns="http://www.w3.org/2000/svg" viewBox="-2.5 0 19 19"><path d="M9.464 17.178a4.506 4.506 0 0 1-2.013.317 4.29 4.29 0 0 1-2.007-.317.746.746 0 0 1-.277-.587c0-.22-.008-.798-.012-1.567-2.564.557-3.105-1.236-3.105-1.236a2.44 2.44 0 0 0-1.024-1.348c-.836-.572.063-.56.063-.56a1.937 1.937 0 0 1 1.412.95 1.962 1.962 0 0 0 2.682.765 1.971 1.971 0 0 1 .586-1.233c-2.046-.232-4.198-1.023-4.198-4.554a3.566 3.566 0 0 1 .948-2.474 3.313 3.313 0 0 1 .091-2.438s.773-.248 2.534.945a8.727 8.727 0 0 1 4.615 0c1.76-1.193 2.532-.945 2.532-.945a3.31 3.31 0 0 1 .092 2.438 3.562 3.562 0 0 1 .947 2.474c0 3.54-2.155 4.32-4.208 4.548a2.195 2.195 0 0 1 .625 1.706c0 1.232-.011 2.227-.011 2.529a.694.694 0 0 1-.272.587z"></path></svg>
         </a>

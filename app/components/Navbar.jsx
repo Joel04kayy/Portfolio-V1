@@ -68,7 +68,7 @@ export default function Navbar() {
             href="/"
             aria-label="Home"
             data-glass="control"
-            className="nav-home nav-action-bubble glass glass-pill lg-press h-[52px] w-[52px] shrink-0 sm:h-auto sm:w-auto"
+            className="nav-home nav-action-bubble glass glass-pill lg-press h-[52px] w-[52px] shrink-0 sm:h-12 sm:w-12 md:h-[51px] md:w-[51px]"
             onClick={(event) => {
               event.preventDefault()
               navigate('/')
@@ -81,7 +81,7 @@ export default function Navbar() {
               height={60}
               priority
               draggable={false}
-              className="h-[34px] w-[34px] sm:h-[44px] sm:w-[44px] lg:h-[48px] lg:w-[48px]"
+              className="h-[34px] w-[34px] sm:h-8 sm:w-8 md:h-[34px] md:w-[34px]"
             />
           </Link>
 
